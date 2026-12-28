@@ -32,7 +32,7 @@
         },
         "privacy": {
             "automatic": {
-                "filter": " Public chats refuse on their own the forbidden words, some links and repeated messages. No sanction is automatic: a person always decides. ",
+                "filter": " Public chats refuse on their own the forbidden words and some links. No sanction is automatic: a person always decides. ",
                 "title": "Automatic decisions"
             },
             "changes": {
@@ -233,7 +233,7 @@
                 "title": "9. Liability"
             },
             "moderation": {
-                "filter": " Public chats refuse forbidden words, links outside a list of sites and an identical message published less than an hour ago. The message is not published and the reason is shown. ",
+                "filter": " Public chats refuse forbidden words and links outside a list of sites. The message is not published and the reason is shown. ",
                 "filterLead": "Automatic filter.",
                 "measures": "according to severity and repetition:",
                 "measuresLead": "Possible measures,",
