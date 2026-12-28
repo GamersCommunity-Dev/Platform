@@ -32,7 +32,7 @@
         },
         "privacy": {
             "automatic": {
-                "filter": "Les tchats publics refusent seuls les mots interdits, certains liens et les messages répétés. Aucune sanction n'est automatique : une personne décide toujours.",
+                "filter": "Les tchats publics refusent seuls les mots interdits et certains liens. Aucune sanction n'est automatique : une personne décide toujours.",
                 "title": "Décisions automatiques"
             },
             "changes": {
@@ -233,7 +233,7 @@
                 "title": "9. Responsabilité"
             },
             "moderation": {
-                "filter": "Les tchats publics refusent les mots interdits, les liens hors d'une liste de sites et un message identique publié il y a moins d'une heure. Le message n'est pas publié et la raison s'affiche.",
+                "filter": "Les tchats publics refusent les mots interdits et les liens hors d'une liste de sites. Le message n'est pas publié et la raison s'affiche.",
                 "filterLead": "Filtre automatique.",
                 "measures": "selon la gravité et la répétition :",
                 "measuresLead": "Mesures possibles,",
