@@ -33,6 +33,8 @@ export class UsersStore {
     public readonly loading = computed(() => this.$loading());
     public readonly sessionResolved = computed(() => this.$sessionResolved());
     public readonly user = computed(() => this.$user());
+    /** Public id of the signed-in player: null for a visitor, undefined until the session is resolved. */
+    public readonly account = computed(() => this.$user()?.publicId ?? (this.$sessionResolved() ? null : undefined));
     public readonly isLoggedIn = computed(() => !!this.$user());
     public readonly discriminator = computed(() => `#${this.$user()?.discriminator}`);
     public readonly fullNickname = computed(() => `${this.$user()?.nickname}#${this.$user()?.discriminator}`);

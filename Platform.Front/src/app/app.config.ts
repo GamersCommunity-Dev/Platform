@@ -40,7 +40,8 @@ import {
     NbCheckboxModule,
 } from "@nebular/theme";
 import { GC_ENVIRONMENT } from "@gamerscommunity-dev/gc-sdk";
-import { CONDUCT_LABELS } from "@gamerscommunity-dev/gc-ui";
+import { CONDUCT_LABELS, HOST_ACCOUNT } from "@gamerscommunity-dev/gc-ui";
+import { UsersStore } from "@features/users/stores/users.store";
 import { environment } from "environments/environment";
 import { catchError, firstValueFrom, of, timeout } from "rxjs";
 import { appRoutes } from "./app.routes";
@@ -92,6 +93,8 @@ export const appConfig: ApplicationConfig = {
 
         // The games inject this one too, so their own toasts are counted.
         { provide: NbToastrService, useExisting: ShellToastrService },
+        // The games read the session again when it changes, so nobody has to reload the page.
+        { provide: HOST_ACCOUNT, useFactory: () => inject(UsersStore).account },
         { provide: CONDUCT_LABELS, useFactory: conductLabels },
         { provide: NbRoleProvider, useClass: RoleService },
         PermissionsService,
