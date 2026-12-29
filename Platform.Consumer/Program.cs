@@ -1,6 +1,7 @@
 using GamersCommunity.Core.Events;
 using GamersCommunity.Core.Games;
 using GamersCommunity.Core.Hosting;
+using GamersCommunity.Core.LinkCards;
 using GamersCommunity.Core.Logging;
 using GamersCommunity.Core.Outbox;
 using GamersCommunity.Core.Rabbit;
@@ -90,6 +91,7 @@ public class Program
                     .AsImplementedInterfaces()
                     .WithScopedLifetime());
                 services.AddScoped<HealthService>();
+                services.AddGameLinkCards<LinkCardProvider>();
             },
             afterMigrate: async (db, sp, _) =>
             {
