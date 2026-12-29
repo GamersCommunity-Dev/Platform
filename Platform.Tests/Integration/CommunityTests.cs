@@ -25,6 +25,8 @@ public class CommunityTests(ConsumerFixture consumer)
         await consumer.SendAsync("Users", "Update", new { nickname = "Celeborn" }, user.Caller, user.PublicId);
         var profile = await consumer.SendAsync("Users", "Get", publicId: user.PublicId);
         Assert.Equal("Celeborn", profile.GetProperty("nickname").GetString());
+        var card = await consumer.SendAsync("LinkCards", "Get", new { path = $"/users/{user.PublicId}" });
+        Assert.Equal("Celeborn", card.GetProperty("title").GetString());
         Assert.Equal(user.Id, (await consumer.SendAsync("Users", "Touch", caller: user.Caller)).GetProperty("id").GetInt32());
     }
 

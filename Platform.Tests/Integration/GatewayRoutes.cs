@@ -17,6 +17,7 @@ internal static class GatewayRoutes
         ("DATA", "Games", ["List", "StaffList", "Update"]),
         ("DATA", "Stats", ["Dashboard"]),
         ("DATA", "Events", ["List", "Get"]),
+        ("DATA", "LinkCards", ["Get"]),
         ("DATA", "Friends", ["List", "Get", "Create", "Update", "Delete", "ARE_FRIENDS"]),
         ("DATA", "Conversations",
         [
