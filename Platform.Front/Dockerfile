@@ -20,10 +20,15 @@ RUN test -f "src/environments/environment.${APP_ENV}.ts" \
     && NODE_OPTIONS=--max-old-space-size=4096 npm run build \
     && mv dist/*/browser /site
 
+# The robots that preview links are sent to the Gateway this build talks to.
+RUN gateway="$(sed -nE 's#^ *apiUrl: "(https?://[^/"]+)/.*#\1#p' src/environments/environment.ts)" \
+    && test -n "$gateway" \
+    && sed "s#GATEWAY_ORIGIN#$gateway#" nginx.conf > /nginx.conf
+
 FROM nginx:1.28-alpine AS final
 ARG VERSION=
 LABEL org.opencontainers.image.title="gamerscommunity-platform-front" org.opencontainers.image.version="${VERSION}"
-COPY nginx.conf /etc/nginx/conf.d/default.conf
+COPY --from=build /nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=build /site /usr/share/nginx/html
 # Read by the administration dashboard.
 RUN printf '{"version":"%s"}\n' "${VERSION}" > /usr/share/nginx/html/version.json
