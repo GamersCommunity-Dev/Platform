@@ -75,12 +75,20 @@
             "header": "Choisissez votre pseudo",
             "placeholder": "Pseudo"
         },
+        "outings": {
+            "empty": "Rien de prévu pour l'instant. Vos inscriptions et les matchs de vos équipes s'afficheront ici, tous jeux confondus.",
+            "hours": " De {$INTERPOLATION} à {$INTERPOLATION_1}",
+            "showAll": " Tout afficher ({$INTERPOLATION}) ",
+            "title": "Mes prochaines sorties",
+            "unavailable": "Sans réponse pour le moment : {$INTERPOLATION}."
+        },
         "profile": {
             "avatarSection": "Choisissez votre avatar",
+            "cancelAvatar": "Annuler",
+            "changeAvatar": "Changer mon avatar",
             "gamesEmpty": "Vous n'avez pas encore de fiche de jeu. Ouvrez un jeu pour en créer une.",
             "gamesSection": "Mes fiches de jeu",
-            "saveAvatar": "Enregistrer l'avatar",
-            "title": "Profil"
+            "saveAvatar": "Enregistrer l'avatar"
         },
         "profilePublic": {
             "action": {
@@ -100,6 +108,18 @@
                 "pendingIncoming": "Veut être votre ami",
                 "pendingOutgoing": "Demande d’ami envoyée"
             }
+        },
+        "requests": {
+            "accept": " Accepter ",
+            "acceptedTitle": "Demande acceptée",
+            "closedMsg": "Le créneau est pris, ou la demande a été retirée. La liste est de nouveau à jour.",
+            "closedTitle": "Cette demande est close",
+            "decline": " Refuser ",
+            "declinedTitle": "Demande refusée",
+            "failedMsg": "Le jeu n'a pas répondu. Réessayez dans un instant.",
+            "failedTitle": "Réponse non envoyée",
+            "slot": " {$INTERPOLATION}, de {$INTERPOLATION_1} à {$INTERPOLATION_2}",
+            "title": "On attend votre réponse"
         },
         "search": {
             "empty": "Aucun joueur trouvé.",

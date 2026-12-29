@@ -1,34 +1,83 @@
 .profile-page {
-    max-width: 40rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    max-width: 75rem;
     margin: 2rem auto;
     padding: 0 1rem;
+
+    nb-card {
+        margin: 0;
+    }
+}
+
+.columns {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    align-items: start;
+    gap: 1.5rem;
+}
+
+.column {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    min-width: 0;
 }
 
 .profile-summary {
     display: flex;
     align-items: center;
     gap: 1.25rem;
-    margin-bottom: 1.75rem;
-
-    &--skeleton {
-        cursor: default;
-        pointer-events: none;
-
-        .identity {
-            gap: 0.5rem;
-        }
-    }
 }
 
 .preview {
+    position: relative;
+    flex-shrink: 0;
     width: 5.5rem;
     height: 5.5rem;
+    padding: 0;
+    border: 0;
     border-radius: 50%;
-    object-fit: cover;
-    background: radial-gradient(circle at 50% 50%, #202033, #0a0a12);
-    box-shadow:
-        inset 0 4px 8px rgba(0, 0, 0, 0.55),
-        0 2px 8px rgba(0, 0, 0, 0.35);
+    background: transparent;
+    cursor: pointer;
+
+    img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        border-radius: 50%;
+        background: radial-gradient(circle at 50% 50%, #202033, #0a0a12);
+        box-shadow:
+            inset 0 4px 8px rgb(0 0 0 / 55%),
+            0 2px 8px rgb(0 0 0 / 35%);
+        object-fit: cover;
+    }
+
+    &:focus-visible {
+        outline: 2px solid #2ee6a6;
+        outline-offset: 2px;
+    }
+
+    &__badge {
+        position: absolute;
+        right: -0.15rem;
+        bottom: -0.15rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 2rem;
+        height: 2rem;
+        border-radius: 50%;
+        background: #7a45e0;
+        color: #fff;
+        font-size: 1rem;
+        transition: background 0.15s ease;
+    }
+
+    &:hover &__badge {
+        background: #8a57ea;
+    }
 }
 
 .identity {
@@ -39,92 +88,49 @@
 }
 
 .nickname {
-    font-size: 1.25rem;
-    font-weight: 600;
+    margin: 0;
     overflow: hidden;
+    font-size: 1.5rem;
+    line-height: 1.3;
     text-overflow: ellipsis;
 }
 
 .mail {
+    overflow: hidden;
     opacity: 0.7;
     font-size: 0.9rem;
-    overflow: hidden;
     text-overflow: ellipsis;
 }
 
 .section-title {
     margin: 0 0 1rem;
-    font-size: 1rem;
-    font-weight: 600;
+    font-size: 1.1rem;
+    line-height: 1.4;
 }
 
 .profile-games {
-    display: flex;
-    flex-direction: column;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 11rem), 1fr));
     gap: 0.75rem;
-    margin-bottom: 1.75rem;
 
     &__empty {
-        margin: 0 0 1.75rem;
+        margin: 0;
         opacity: 0.7;
         font-size: 0.9rem;
     }
 }
 
-.avatar-grid {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 0.75rem;
+/* No request: no gap above the next card either. */
+app-event-requests:empty {
+    display: none;
 }
 
-.avatar-option {
-    appearance: none;
-    border: 2px solid transparent;
-    border-radius: 50%;
-    padding: 0;
-    background: transparent;
-    cursor: pointer;
-    aspect-ratio: 1;
-    overflow: hidden;
-    transition:
-        border-color 0.15s ease,
-        transform 0.15s ease;
-
-    img {
-        display: block;
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-        border-radius: 50%;
-        background: radial-gradient(circle at 50% 50%, #202033, #0a0a12);
-    }
-
-    &:hover {
-        transform: scale(1.04);
-    }
-
-    &.selected {
-        border-color: var(--button-filled-primary-background-color, #3366ff);
-    }
-
-    &:disabled {
-        cursor: default;
-        opacity: 0.55;
-
-        &:hover {
-            transform: none;
-        }
-    }
+app-account-section {
+    margin-top: 0;
 }
 
-.actions {
-    margin-top: 1.5rem;
-    display: flex;
-    justify-content: flex-end;
-}
-
-@media (max-width: 480px) {
-    .avatar-grid {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
+@media (width <= 61.9375rem) {
+    .columns {
+        grid-template-columns: minmax(0, 1fr);
     }
 }

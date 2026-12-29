@@ -1,0 +1,65 @@
+<nb-card>
+    <nb-card-body>
+        <h2 class="title" i18n="@@users.outings.title">My next outings</h2>
+        @if (agenda.loading()) {
+            <div class="outings" aria-busy="true">
+                <gc-skeleton width="100%" height="5rem" radius="0.85rem" />
+                <gc-skeleton width="100%" height="5rem" radius="0.85rem" />
+            </div>
+        } @else {
+            @if (shown().length > 0) {
+                <ul class="outings">
+                    @for (outing of shown(); track outing.publicId) {
+                        <li>
+                            <a class="outing" [routerLink]="outing.link">
+                                <span class="outing__date">
+                                    <span>{{ outing.begin | date: "EEEE" }}</span>
+                                    <span class="outing__day gc-display">{{ outing.begin | date: "d" }}</span>
+                                    <span>{{ outing.begin | date: "MMM" }}</span>
+                                </span>
+                                <span class="outing__text">
+                                    <strong>{{ outing.title }}</strong>
+                                    <span i18n="@@users.outings.hours">
+                                        From {{ outing.begin | date: "shortTime" }} to
+                                        {{ outing.end | date: "shortTime" }}
+                                    </span>
+                                    <span class="outing__facts">
+                                        <b>{{ outing.game.title }}</b>
+                                        @if (outing.details) {
+                                            <span>{{ outing.details }}</span>
+                                        }
+                                    </span>
+                                </span>
+                                <span class="outing__status" [class.outing__status--confirmed]="outing.confirmed">
+                                    {{ outing.status }}
+                                </span>
+                            </a>
+                        </li>
+                    }
+                </ul>
+                @if (shown().length < agenda.outings().length) {
+                    <button
+                        type="button"
+                        class="more"
+                        nbButton
+                        ghost
+                        status="control"
+                        size="small"
+                        (click)="expanded.set(true)"
+                        i18n="@@users.outings.showAll"
+                    >
+                        Show all ({{ agenda.outings().length }})
+                    </button>
+                }
+            } @else if (!missingGames()) {
+                <p class="note" i18n="@@users.outings.empty">
+                    Nothing planned yet. What you sign up for and the matches of your teams will show here, all games
+                    together.
+                </p>
+            }
+            @if (missingGames()) {
+                <p class="note" i18n="@@users.outings.unavailable">Not answering right now: {{ missingGames() }}.</p>
+            }
+        }
+    </nb-card-body>
+</nb-card>

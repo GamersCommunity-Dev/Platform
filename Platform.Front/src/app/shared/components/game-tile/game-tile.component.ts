@@ -18,6 +18,8 @@ export class GameTileComponent {
     /** Cible de navigation. Sans lien, la tuile devient un bouton qui émet `activated`. */
     public readonly link = input<string | unknown[] | null>(null);
     public readonly skeleton = input(false);
+    /** Several tiles side by side in a narrow card. */
+    public readonly compact = input(false);
     public readonly available = input(true);
     public readonly activated = output<void>();
     protected readonly unavailableLabel = $localize`:@@games.unavailable:Temporarily unavailable`;

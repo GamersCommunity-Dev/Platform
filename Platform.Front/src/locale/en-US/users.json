@@ -75,12 +75,20 @@
             "header": "Choose your nickname",
             "placeholder": "Nickname"
         },
+        "outings": {
+            "empty": "Nothing planned yet. What you sign up for and the matches of your teams will show here, all games together.",
+            "hours": " From {$INTERPOLATION} to {$INTERPOLATION_1}",
+            "showAll": " Show all ({$INTERPOLATION}) ",
+            "title": "My next outings",
+            "unavailable": "Not answering right now: {$INTERPOLATION}."
+        },
         "profile": {
             "avatarSection": "Choose your avatar",
+            "cancelAvatar": "Cancel",
+            "changeAvatar": "Change my avatar",
             "gamesEmpty": " You have no game profile yet. Open a game to create one. ",
             "gamesSection": "My game profiles",
-            "saveAvatar": " Save avatar ",
-            "title": "Profile"
+            "saveAvatar": " Save avatar "
         },
         "profilePublic": {
             "action": {
@@ -100,6 +108,18 @@
                 "pendingIncoming": "Wants to be your friend",
                 "pendingOutgoing": "Friend request sent"
             }
+        },
+        "requests": {
+            "accept": " Accept ",
+            "acceptedTitle": "Request accepted",
+            "closedMsg": "The slot is taken, or the request was withdrawn. The list is up to date again.",
+            "closedTitle": "This request is closed",
+            "decline": " Decline ",
+            "declinedTitle": "Request declined",
+            "failedMsg": "The game did not answer. Try again in a moment.",
+            "failedTitle": "Answer not sent",
+            "slot": " {$INTERPOLATION}, from {$INTERPOLATION_1} to {$INTERPOLATION_2}",
+            "title": "Waiting for your answer"
         },
         "search": {
             "empty": "No players found.",

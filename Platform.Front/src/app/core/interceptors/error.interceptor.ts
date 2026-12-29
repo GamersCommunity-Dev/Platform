@@ -1,4 +1,4 @@
-import { HttpErrorResponse, HttpInterceptorFn } from "@angular/common/http";
+import { HttpContextToken, HttpErrorResponse, HttpInterceptorFn } from "@angular/common/http";
 import { inject } from "@angular/core";
 import { Router } from "@angular/router";
 import { NbToastrService } from "@nebular/theme";
@@ -8,12 +8,19 @@ import { catchError, throwError } from "rxjs";
 /** Refusals of the session calls that open their own screen. */
 const HANDLED_BY_SESSION = ["BANNED", "UNDER_AGE", "BIRTH_DATE_MANDATORY"];
 
+/** Set on a call whose page explains the failure itself: no toast, no redirection. */
+export const SILENT_ERRORS = new HttpContextToken<boolean>(() => false);
+
 export const errorInterceptor: HttpInterceptorFn = (req, next) => {
     const router = inject(Router);
     const toastr = inject(NbToastrService);
 
     return next(req).pipe(
         catchError((error: HttpErrorResponse) => {
+            if (req.context.get(SILENT_ERRORS)) {
+                return throwError(() => error);
+            }
+
             // The login page explains its own refusals, and a silent refresh must stay silent.
             if (req.url.startsWith(`${environment.apiUrl}/auth/`) && !req.url.endsWith("/logout")) {
                 return throwError(() => error);

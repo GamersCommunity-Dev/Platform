@@ -1,21 +1,29 @@
 <div class="profile-page">
     <nb-card>
-        <nb-card-header i18n="@@users.profile.title">Profile</nb-card-header>
         <nb-card-body>
             @if (usersStore.user(); as user) {
                 <div class="profile-summary">
-                    <img class="preview" [src]="previewUrl()" [alt]="user.nickname" />
+                    <button
+                        type="button"
+                        class="preview"
+                        (click)="changeAvatar()"
+                        i18n-aria-label="@@users.profile.changeAvatar"
+                        aria-label="Change my avatar"
+                    >
+                        <img [src]="user.avatarUrl" alt="" />
+                        <span class="preview__badge"><nb-icon icon="edit-2-outline" pack="eva" /></span>
+                    </button>
                     <div class="identity">
-                        <div class="nickname">
+                        <h1 class="nickname">
                             <app-user-handle [nickname]="user.nickname" [discriminator]="user.discriminator" />
-                        </div>
+                        </h1>
                         @if (user.mail) {
                             <div class="mail">{{ user.mail }}</div>
                         }
                     </div>
                 </div>
             } @else {
-                <div class="profile-summary profile-summary--skeleton" aria-busy="true">
+                <div class="profile-summary" aria-busy="true">
                     <gc-skeleton width="5.5rem" height="5.5rem" shape="circle" />
                     <div class="identity">
                         <gc-skeleton width="9rem" height="1.25rem" />
@@ -23,60 +31,48 @@
                     </div>
                 </div>
             }
-
-            <h3 class="section-title" i18n="@@users.profile.gamesSection">My game profiles</h3>
-            @if (gameSheets.loading()) {
-                <div class="profile-games" aria-busy="true">
-                    <app-game-tile [skeleton]="true" />
-                </div>
-            } @else if (gameSheets.sheets.value().length > 0) {
-                <div class="profile-games">
-                    @for (sheet of gameSheets.sheets.value(); track sheet.game.id) {
-                        <app-game-tile
-                            [title]="sheet.game.title"
-                            [typeLabel]="sheet.typeLabel"
-                            [iconUrl]="sheet.game.logoUrl"
-                            [link]="[playersLink(sheet.game), sheet.playerPublicId]"
-                        />
-                    }
-                </div>
-            } @else {
-                <p class="profile-games__empty" i18n="@@users.profile.gamesEmpty">
-                    You have no game profile yet. Open a game to create one.
-                </p>
-            }
-
-            <h3 class="section-title" i18n="@@users.profile.avatarSection">Choose your avatar</h3>
-            <div class="avatar-grid" role="listbox" aria-label="Avatars">
-                @for (id of avatarIds; track id) {
-                    <button
-                        type="button"
-                        class="avatar-option"
-                        [class.selected]="isSelected(id)"
-                        [disabled]="profileLoading()"
-                        (click)="selectAvatar(id)"
-                        role="option"
-                        [attr.aria-selected]="isSelected(id)"
-                    >
-                        <img [src]="usersStore.avatarUrlForId(id)" [alt]="'Avatar ' + id" />
-                    </button>
-                }
-            </div>
-
-            <div class="actions">
-                <button
-                    nbButton
-                    status="primary"
-                    [disabled]="profileLoading() || selectedId() === null || saving()"
-                    [nbSpinner]="saving()"
-                    (click)="save()"
-                    i18n="@@users.profile.saveAvatar"
-                >
-                    Save avatar
-                </button>
-            </div>
-
-            <app-account-section />
         </nb-card-body>
     </nb-card>
+
+    <div class="columns">
+        <div class="column">
+            <app-event-requests />
+            <app-next-outings />
+        </div>
+
+        <div class="column">
+            <nb-card>
+                <nb-card-body>
+                    <h2 class="section-title" i18n="@@users.profile.gamesSection">My game profiles</h2>
+                    @if (gameSheets.loading()) {
+                        <div class="profile-games" aria-busy="true">
+                            <app-game-tile [skeleton]="true" />
+                        </div>
+                    } @else if (gameSheets.sheets.value().length > 0) {
+                        <div class="profile-games">
+                            @for (sheet of gameSheets.sheets.value(); track sheet.game.id) {
+                                <app-game-tile
+                                    [compact]="true"
+                                    [title]="sheet.game.title"
+                                    [typeLabel]="sheet.typeLabel"
+                                    [iconUrl]="sheet.game.logoUrl"
+                                    [link]="[playersLink(sheet.game), sheet.playerPublicId]"
+                                />
+                            }
+                        </div>
+                    } @else {
+                        <p class="profile-games__empty" i18n="@@users.profile.gamesEmpty">
+                            You have no game profile yet. Open a game to create one.
+                        </p>
+                    }
+                </nb-card-body>
+            </nb-card>
+
+            <nb-card>
+                <nb-card-body>
+                    <app-account-section />
+                </nb-card-body>
+            </nb-card>
+        </div>
+    </div>
 </div>
