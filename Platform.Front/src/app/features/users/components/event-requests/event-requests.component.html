@@ -1,0 +1,52 @@
+@if (agenda.requests().length > 0) {
+    <nb-card>
+        <nb-card-body>
+            <h2 class="title" i18n="@@users.requests.title">Waiting for your answer</h2>
+            <ul class="requests">
+                @for (request of agenda.requests(); track request.publicId) {
+                    <li class="request">
+                        <strong class="request__title">{{ request.title }}</strong>
+                        <span class="request__facts">
+                            <b>{{ request.game.title }}</b>
+                            @if (request.details) {
+                                <span>{{ request.details }}</span>
+                            }
+                        </span>
+                        <span class="request__facts" i18n="@@users.requests.slot">
+                            {{ request.begin | date: "fullDate" }}, from {{ request.begin | date: "shortTime" }} to
+                            {{ request.end | date: "shortTime" }}
+                        </span>
+                        <span class="request__actions">
+                            <button
+                                type="button"
+                                nbButton
+                                status="primary"
+                                size="small"
+                                [disabled]="answering()"
+                                (click)="answer(request, true)"
+                                i18n="@@users.requests.accept"
+                            >
+                                Accept
+                            </button>
+                            <button
+                                type="button"
+                                nbButton
+                                outline
+                                status="control"
+                                size="small"
+                                [disabled]="answering()"
+                                (click)="answer(request, false)"
+                                i18n="@@users.requests.decline"
+                            >
+                                Decline
+                            </button>
+                            <a nbButton outline status="control" size="small" [routerLink]="request.link">
+                                {{ request.linkLabel }}
+                            </a>
+                        </span>
+                    </li>
+                }
+            </ul>
+        </nb-card-body>
+    </nb-card>
+}

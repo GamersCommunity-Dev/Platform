@@ -371,6 +371,87 @@ test("A player downloads their data, then deletes their account", async (t) => {
     assert.deepEqual(page.errors, []);
 });
 
+test("The profile gathers the outings and the requests of the games", async (t) => {
+    const slot = { begin: "2027-01-01T20:00:00Z", end: "2027-01-01T22:00:00Z" };
+    const outing = (publicId, fr, status, confirmed) => ({
+        ...slot,
+        publicId,
+        title: { en: fr, fr },
+        details: { en: "with Sam", fr: "avec Sam" },
+        status: { en: status, fr: status },
+        confirmed,
+        path: `/events/${publicId}`,
+    });
+    const request = (publicId, fr) => ({
+        ...slot,
+        publicId,
+        title: { en: fr, fr },
+        details: { en: "Best of three", fr: "Trois manches" },
+        path: "/teams/1",
+        pathLabel: { en: "See the team", fr: "Voir l'équipe" },
+    });
+    const agenda = {
+        outings: [
+            outing("raid", "Marche sur le Mordor", "Inscrit", true),
+            outing("feast", "Fête à Cul-de-Sac", "Liste d'attente, place 2", false),
+        ],
+        requests: [
+            request("rohan", "Rohan veut jouer contre Gondor"),
+            request("moria", "Moria veut jouer contre Gondor"),
+        ],
+    };
+    const api = {
+        ...API,
+        "POST /api/middleearth/Players/actions/Resolve": { playerPublicId: "frodo", hasSheet: true },
+        "POST /api/middleearth/Agenda/actions/ListMine": agenda,
+        "POST /api/middleearth/Agenda/actions/Answer": { publicId: "rohan", accept: true },
+        [`PUT /api/platform/users/${ME.publicId}`]: ME,
+    };
+    const page = await open(t, "fr-FR/users/profile", { api, signedIn: true });
+    const shot = async (name) => {
+        if (process.env.SCREENSHOTS) await page.screenshot({ path: `${process.env.SCREENSHOTS}/${name}.png` });
+    };
+    await page.routeWebSocket(/hubs\/messenger/, () => {});
+    await page.start();
+
+    const outings = page.locator("app-next-outings");
+    await outings.getByText("Marche sur le Mordor").waitFor();
+    assert.equal(await outings.getByRole("link").first().getAttribute("href"), "/fr-FR/middle-earth/events/raid");
+    const requests = page.locator("app-event-requests");
+    await requests.getByText("Moria veut jouer contre Gondor").waitFor();
+    await shot("profile-cards");
+    await page.setViewportSize({ width: 390, height: 844 });
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    if (process.env.SCREENSHOTS) await page.screenshot({ path: `${process.env.SCREENSHOTS}/profile-phone.png` });
+    await page.setViewportSize({ width: 1280, height: 720 });
+
+    // The game closes the other request of the slot, and the whole agenda is read again.
+    api["POST /api/middleearth/Agenda/actions/ListMine"] = {
+        outings: [...agenda.outings, outing("match", "Gondor contre Rohan", "Match confirmé", true)],
+        requests: [],
+    };
+    await requests.getByRole("button", { name: "Accepter" }).first().click();
+    await outings.getByText("Gondor contre Rohan").waitFor();
+    await page.getByText("Demande acceptée").waitFor();
+    assert.equal(await requests.getByRole("button").count(), 0);
+    const answer = page.requests.find(({ key }) => key.endsWith("/Agenda/actions/Answer"));
+    assert.deepEqual(answer.body, { publicId: "rohan", accept: true });
+
+    await page.getByRole("button", { name: "Changer mon avatar" }).click();
+    const dialog = page.locator("app-avatar-dialog");
+    const save = dialog.getByRole("button", { name: "Enregistrer l'avatar" });
+    // Nothing to save until another avatar is picked.
+    await dialog.getByRole("button", { name: "Enregistrer l'avatar", disabled: true }).waitFor();
+    await dialog.getByRole("button", { name: "Avatar 5" }).click();
+    await dialog.locator('[aria-pressed="true"]').waitFor();
+    await shot("avatar-dialog");
+    await save.click();
+    await dialog.waitFor({ state: "detached" });
+    await page.getByText("Vos modifications sont enregistrées.").waitFor();
+    assert.equal(page.requests.find(({ key }) => key.startsWith("PUT ")).body.avatarId, 5);
+    assert.deepEqual(page.errors, []);
+});
+
 test("A page for members sends the visitor away", async (t) => {
     const page = await open(t, "en-US/social/friends");
     await page.start();
