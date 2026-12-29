@@ -861,3 +861,90 @@ test("Staff names the rule of a sanction and answers a visitor", async (t) => {
     assert.match(answer, /^mailto:bilbo@example\.test\?subject=.*99999999/);
     assert.deepEqual(page.errors, []);
 });
+
+test("A link in Whispers becomes a card, and a profile is shared by its link or its image", async (t) => {
+    const SAM = "44444444-4444-4444-4444-444444444444";
+    const conversation = {
+        publicId: "66666666-6666-6666-6666-666666666666",
+        kind: "dm",
+        displayTitle: "Samwise",
+        isOwner: false,
+        creationDate: NOW,
+        lastMessage: "Look",
+        lastDate: NOW,
+        peerId: 2,
+        peerPublicId: SAM,
+        peerNickname: "Samwise",
+        peerDiscriminator: "0002",
+        peerAvatarUrl: "",
+    };
+    const message = (publicId, content) => ({
+        publicId,
+        conversationPublicId: conversation.publicId,
+        content,
+        idSender: 2,
+        senderPublicId: SAM,
+        senderNickname: "Samwise",
+        creationDate: NOW,
+    });
+    const sam = { id: 2, publicId: SAM, nickname: "Samwise", discriminator: "0002", avatarUrl: "" };
+    const api = {
+        ...API,
+        "GET /api/platform/conversations": [conversation],
+        [`GET /api/platform/conversations/${conversation.publicId}`]: conversation,
+        [`GET /api/platform/users/${SAM}`]: sam,
+        [`GET /api/platform/users/${ME.publicId}`]: ME,
+        "GET /api/platform/events/22222222-2222-2222-2222-222222222222": API["GET /api/platform/events"][0],
+        "POST /api/middleearth/Players/actions/Resolve": null,
+        "POST /api/platform/messages": 1,
+        "POST /api/platform/messages/actions/MarkRead": true,
+        "POST /api/platform/messages/actions/ListThread": [
+            message("88888888-8888-8888-8888-888888888881", `My page: ${origin}/fr-FR/users/${SAM}`),
+            message(
+                "88888888-8888-8888-8888-888888888882",
+                `${origin}/events/22222222-2222-2222-2222-222222222222 you come?`,
+            ),
+        ],
+    };
+    const page = await open(t, `en-US/users/${ME.publicId}`, { api, signedIn: true });
+    await page.context().grantPermissions(["clipboard-read", "clipboard-write"], { origin });
+    const shot = async (name) => {
+        if (process.env.SCREENSHOTS) await page.screenshot({ path: `${process.env.SCREENSHOTS}/${name}.png` });
+    };
+    await page.routeWebSocket(/hubs\/messenger/, (socket) =>
+        socket.onMessage((frame) => String(frame).includes('"protocol"') && socket.send(`{}${FRAME_END}`)),
+    );
+    await page.start();
+
+    await page.getByRole("button", { name: "Share" }).click();
+    const panel = page.getByRole("dialog", { name: "Share" });
+    await panel.locator("gc-link-card").getByText("Frodo").waitFor();
+    await shot("share");
+    await panel.getByRole("button", { name: "Copy the image" }).click();
+    await panel.getByRole("button", { name: "Image copied" }).waitFor();
+    await panel.getByRole("button", { name: "Copy the link" }).click();
+    await panel.getByRole("button", { name: "Link copied" }).waitFor();
+    // Without the language of the page: each reader gets their own.
+    const link = `${origin}/users/${ME.publicId}`;
+    assert.equal(await page.evaluate(() => navigator.clipboard.readText()), link);
+    await page.keyboard.press("Escape");
+
+    await page.locator(".messenger-dock__fab").click();
+    await page.getByRole("button", { name: /Samwise/ }).click();
+    const cards = page.locator(".messenger-dock__messages gc-link-card");
+    await cards.getByText("Council of Elrond").waitFor();
+    const field = page.locator("nb-chat-form input");
+    await field.fill(`Mine: ${link}`);
+    await page.locator("gc-link-composer gc-link-card").getByText("Frodo").waitFor();
+    await shot("whispers");
+    await page.getByRole("button", { name: "Send the link without its card" }).click();
+    await field.press("Enter");
+    await page.locator(".messenger-dock__bubble-text", { hasText: `Mine: ${link}` }).waitFor();
+    const sent = page.requests.find((request) => request.key === "POST /api/platform/messages");
+    assert.equal(sent.body.content, `Mine: <${link}>`);
+
+    await cards.filter({ hasText: "Samwise" }).getByRole("link").click();
+    await page.waitForURL(`${origin}/en-US/users/${SAM}`);
+    assert.equal(await page.locator(".messenger-dock__panel").count(), 0);
+    assert.deepEqual(page.errors, []);
+});

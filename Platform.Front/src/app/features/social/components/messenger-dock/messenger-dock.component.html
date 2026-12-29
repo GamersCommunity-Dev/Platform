@@ -120,7 +120,7 @@
                 }
 
                 @if (messengerStore.selectedConversationPublicId()) {
-                    <div class="messenger-dock__thread" [class.has-reply]="replyingTo() !== null">
+                    <div class="messenger-dock__thread">
                         @if (messengerStore.threadBlockState() === "blockedByMe") {
                             <div class="messenger-dock__block-banner" role="status">
                                 <p i18n="@@social.messenger.blockedByMe">
@@ -211,7 +211,11 @@
                                             @if (message.parentContent) {
                                                 <p class="messenger-dock__bubble-quote">{{ messageQuote(message) }}</p>
                                             }
-                                            <p class="messenger-dock__bubble-text">{{ message.content }}</p>
+                                            <gc-linked-text
+                                                class="messenger-dock__bubble-text"
+                                                [text]="message.content"
+                                                (opened)="messengerStore.close()"
+                                            />
                                             @if (message.creationDate.getTime()) {
                                                 <time class="messenger-dock__bubble-date">
                                                     {{ message.creationDate | date: "short" }}
@@ -234,43 +238,44 @@
                                 }
                             }
                         </div>
-                        @if (messengerStore.canCompose()) {
-                            <nb-chat class="messenger-dock__chat messenger-dock__chat--composer" status="basic">
-                                <nb-chat-form
-                                    [dropFiles]="false"
-                                    [messagePlaceholder]="composePlaceholder"
-                                    (send)="onChatSend($event)"
-                                />
-                            </nb-chat>
-                        }
-
-                        @if (messengerStore.canCompose()) {
-                            @if (replyingTo(); as reply) {
-                                <div class="messenger-dock__reply-bar">
-                                    <p class="messenger-dock__reply-preview">
-                                        <span i18n="@@social.messenger.replying">Replying</span>
-                                        — {{ reply.content }}
-                                    </p>
-                                    <button
-                                        type="button"
-                                        nbButton
-                                        ghost
-                                        size="tiny"
-                                        status="control"
-                                        [attr.aria-label]="cancelReplyLabel"
-                                        (click)="cancelReply()"
-                                    >
-                                        <nb-icon icon="close-outline" pack="eva" />
-                                    </button>
-                                </div>
-                            }
-                        }
-
                         @if (pendingBelowCount() > 0) {
-                            <button type="button" class="messenger-dock__jump" (click)="jumpToLatest()">
-                                {{ newMessagesLabel }}
-                                <span class="messenger-dock__jump-count">{{ pendingBelowCount() }}</span>
-                            </button>
+                            <div class="messenger-dock__jump-anchor">
+                                <button type="button" class="messenger-dock__jump" (click)="jumpToLatest()">
+                                    {{ newMessagesLabel }}
+                                    <span class="messenger-dock__jump-count">{{ pendingBelowCount() }}</span>
+                                </button>
+                            </div>
+                        }
+
+                        @if (messengerStore.canCompose()) {
+                            <gc-link-composer #composer (resized)="onComposerResize()">
+                                @if (replyingTo(); as reply) {
+                                    <div class="messenger-dock__reply-bar">
+                                        <p class="messenger-dock__reply-preview">
+                                            <span i18n="@@social.messenger.replying">Replying</span>
+                                            — {{ reply.content }}
+                                        </p>
+                                        <button
+                                            type="button"
+                                            nbButton
+                                            ghost
+                                            size="tiny"
+                                            status="control"
+                                            [attr.aria-label]="cancelReplyLabel"
+                                            (click)="cancelReply()"
+                                        >
+                                            <nb-icon icon="close-outline" pack="eva" />
+                                        </button>
+                                    </div>
+                                }
+                                <nb-chat class="messenger-dock__chat messenger-dock__chat--composer" status="basic">
+                                    <nb-chat-form
+                                        [dropFiles]="false"
+                                        [messagePlaceholder]="composePlaceholder"
+                                        (send)="onChatSend($event, composer)"
+                                    />
+                                </nb-chat>
+                            </gc-link-composer>
                         }
                     </div>
                 } @else {

@@ -21,7 +21,7 @@ import {
     NbSpinnerModule,
     NbTooltipModule,
 } from "@nebular/theme";
-import { SkeletonComponent } from "@gamerscommunity-dev/gc-ui";
+import { LinkComposerComponent, LinkedTextComponent, SkeletonComponent } from "@gamerscommunity-dev/gc-ui";
 import { UserHandleComponent } from "@shared/components/user-handle/user-handle.component";
 import { CreateGroupDialogComponent } from "../create-group-dialog/create-group-dialog.component";
 import { ManageGroupDialogComponent } from "../manage-group-dialog/manage-group-dialog.component";
@@ -44,6 +44,8 @@ const NEAR_TOP_PX = 48;
         NbChatModule,
         NbTooltipModule,
         DatePipe,
+        LinkComposerComponent,
+        LinkedTextComponent,
         SkeletonComponent,
         UserHandleComponent,
     ],
@@ -249,6 +251,12 @@ export class MessengerDockComponent implements OnInit, OnDestroy {
         return $localize`:@@social.messenger.event.joined:${handle}:handle: joined the group.`;
     }
 
+    public onComposerResize(): void {
+        if (this.stickToBottom()) {
+            this.scrollToBottom(false);
+        }
+    }
+
     public onMessagesScroll(): void {
         const el = this.chatScrollEl();
         if (!el) {
@@ -273,7 +281,7 @@ export class MessengerDockComponent implements OnInit, OnDestroy {
         this.scrollToBottom(true);
     }
 
-    public onChatSend(event: { message: string; files: File[] }): void {
+    public onChatSend(event: { message: string; files: File[] }, composer: LinkComposerComponent): void {
         const content = event.message.trim();
         if (!content) {
             return;
@@ -282,7 +290,7 @@ export class MessengerDockComponent implements OnInit, OnDestroy {
         this.replyingTo.set(null);
         this.stickToBottom.set(true);
         this.pendingBelowCount.set(0);
-        void this.messengerStore.send(content, parentPublicId);
+        void this.messengerStore.send(composer.take(content), parentPublicId);
         this.scrollToBottom(true);
     }
 

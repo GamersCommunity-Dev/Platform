@@ -21,6 +21,7 @@
                             <div class="mail">{{ user.mail }}</div>
                         }
                     </div>
+                    <gc-share-button class="profile-summary__share" [path]="'/users/' + user.publicId" />
                 </div>
             } @else {
                 <div class="profile-summary" aria-busy="true">

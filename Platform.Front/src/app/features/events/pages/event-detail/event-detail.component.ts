@@ -3,7 +3,7 @@ import { Component, effect, inject, input } from "@angular/core";
 import { RouterLink } from "@angular/router";
 import { UsersStore } from "@features/users/stores/users.store";
 import { NbButtonModule, NbSpinnerModule } from "@nebular/theme";
-import { SkeletonComponent } from "@gamerscommunity-dev/gc-ui";
+import { ShareButtonComponent, SkeletonComponent } from "@gamerscommunity-dev/gc-ui";
 import { EventRsvpStatusId, EventRsvpStatusIdValue } from "../../models/event-rsvp-status";
 import { EventsUsersInterestsStore } from "../../stores/events-users-interests.store";
 import { EventsStore } from "../../stores/events.store";
@@ -11,7 +11,7 @@ import { EventsStore } from "../../stores/events.store";
 @Component({
     standalone: true,
     selector: "app-event-detail",
-    imports: [NbButtonModule, NbSpinnerModule, DatePipe, RouterLink, SkeletonComponent],
+    imports: [NbButtonModule, NbSpinnerModule, DatePipe, RouterLink, ShareButtonComponent, SkeletonComponent],
     templateUrl: "./event-detail.component.html",
     styleUrl: "./event-detail.component.scss",
 })

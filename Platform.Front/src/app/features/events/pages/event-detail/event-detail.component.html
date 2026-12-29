@@ -27,7 +27,10 @@
         @if (item.image) {
             <img class="event-detail__cover" [src]="item.image" [alt]="item.title" />
         }
-        <h1 class="gc-display">{{ item.title }}</h1>
+        <div class="event-detail__head">
+            <h1 class="gc-display">{{ item.title }}</h1>
+            <gc-share-button [path]="'/events/' + item.publicId" />
+        </div>
         <p class="event-detail__dates">
             {{ item.beginDate | date: "fullDate" }}
             –
