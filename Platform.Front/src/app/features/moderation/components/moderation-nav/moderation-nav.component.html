@@ -1,14 +1,16 @@
 <nav class="moderation-nav">
-    <a
-        routerLink="/moderation/users"
-        nbButton
-        size="small"
-        [status]="active() === 'users' ? 'primary' : 'control'"
-        [ghost]="active() !== 'users'"
-        i18n="@@moderation.nav.users"
-    >
-        Users
-    </a>
+    @if (permissions.isAdmin()) {
+        <a
+            routerLink="/moderation/stats"
+            nbButton
+            size="small"
+            [status]="active() === 'stats' ? 'primary' : 'control'"
+            [ghost]="active() !== 'stats'"
+            i18n="@@moderation.nav.stats"
+        >
+            Dashboard
+        </a>
+    }
     <a
         routerLink="/moderation/reports"
         nbButton
@@ -23,26 +25,14 @@
             <span class="moderation-nav__badge">{{ reportsBadge.openCount() }}</span>
         }
     </a>
-    @if (permissions.isAdmin()) {
-        <a
-            routerLink="/moderation/games"
-            nbButton
-            size="small"
-            [status]="active() === 'games' ? 'primary' : 'control'"
-            [ghost]="active() !== 'games'"
-            i18n="@@moderation.nav.games"
-        >
-            Games
-        </a>
-        <a
-            routerLink="/moderation/stats"
-            nbButton
-            size="small"
-            [status]="active() === 'stats' ? 'primary' : 'control'"
-            [ghost]="active() !== 'stats'"
-            i18n="@@moderation.nav.stats"
-        >
-            Dashboard
-        </a>
-    }
+    <a
+        routerLink="/moderation/users"
+        nbButton
+        size="small"
+        [status]="active() === 'users' ? 'primary' : 'control'"
+        [ghost]="active() !== 'users'"
+        i18n="@@moderation.nav.users"
+    >
+        Users
+    </a>
 </nav>

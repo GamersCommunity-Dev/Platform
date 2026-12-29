@@ -7,7 +7,6 @@
             "home": "Accueil",
             "login": "Connexion",
             "moderation": {
-                "games": "Jeux",
                 "label": "Modération",
                 "reports": "Signalements",
                 "stats": "Tableau de bord",

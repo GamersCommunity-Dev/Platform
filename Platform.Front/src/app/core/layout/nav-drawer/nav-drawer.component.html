@@ -33,7 +33,7 @@
                 </a>
             }
             @if (usersStore.isStaff()) {
-                <a class="nav-drawer__link" routerLink="/moderation/users" routerLinkActive="is-active">
+                <a class="nav-drawer__link" routerLink="/moderation" routerLinkActive="is-active">
                     <nb-icon icon="shield-outline" pack="eva" />
                     <span i18n="@@core.header.drawer.moderation">Moderation</span>
                     @if (reportsBadge.openCount() > 0) {

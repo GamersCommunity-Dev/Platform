@@ -571,7 +571,27 @@ test("The shell still opens when the front of a game is down", async (t) => {
     await page.getByText("Game unavailable").waitFor();
 });
 
-test("An administrator closes a game and it leaves the site", async (t) => {
+/** Answer of the dashboard, with the figures of these games. */
+const dashboard = (games) => ({
+    generatedAt: NOW,
+    platformVersion: "1.0.0",
+    community: {
+        users: 9,
+        newUsers7Days: 1,
+        newUsers30Days: 2,
+        activeToday: 3,
+        active7Days: 5,
+        active30Days: 8,
+        retention7Days: { cohort: 2, retained: 1, rate: 50 },
+        retention30Days: { cohort: 0, retained: 0 },
+    },
+    days: [{ day: NOW.slice(0, 10), signups: 1, active: 3 }],
+    moderation: { openReports: 0, reports30Days: 0, handled30Days: 0 },
+    social: { posts30Days: 0, messages30Days: 0, friendRequests30Days: 0 },
+    games,
+});
+
+test("An administrator closes a game from the dashboard and it leaves the site", async (t) => {
     const row = {
         id: 1,
         title: "Middle-earth",
@@ -590,20 +610,56 @@ test("An administrator closes a game and it leaves the site", async (t) => {
         "POST /api/platform/reports/actions/Count": { openCount: 0 },
         "POST /api/platform/games/actions/StaffList": [row],
         "PUT /api/platform/games/1": { ...row, isDisabled: true },
+        "GET /api/gateway/version": { version: "1.0.0" },
+        "POST /api/platform/stats/actions/Dashboard": dashboard([
+            { ...row, available: true, version: "1.0.0", stats: [] },
+        ]),
     };
-    const page = await open(t, "en-US/moderation/games", { api, signedIn: true });
+    const page = await open(t, "en-US/moderation", { api, signedIn: true });
     await page.routeWebSocket(/hubs\/messenger/, () => {});
+    await page.route("**/version.json", (route) =>
+        route.fulfill({ headers: { "Access-Control-Allow-Origin": "*" }, json: { version: "1.0.0" } }),
+    );
     await page.start();
 
-    await page.getByText("Last announcement").waitFor();
+    await page.getByRole("button", { name: "Disable" }).waitFor();
+    assert.ok(page.url().endsWith("/moderation/stats"));
+    const tabs = await page.locator("app-moderation-nav a").allInnerTexts();
+    assert.deepEqual(
+        tabs.map((tab) => tab.trim().toLowerCase()),
+        ["dashboard", "reports", "users"],
+    );
+    if (process.env.SCREENSHOTS) await page.screenshot({ path: `${process.env.SCREENSHOTS}/dashboard.png` });
     api["GET /api/platform/games"] = [];
+    api["POST /api/platform/stats/actions/Dashboard"] = dashboard([]);
     await page.getByRole("button", { name: "Disable" }).click();
 
     await page.getByRole("button", { name: "Enable" }).waitFor();
+    await page.getByText("No game is enabled.").waitFor();
+    if (process.env.SCREENSHOTS) await page.screenshot({ path: `${process.env.SCREENSHOTS}/disabled.png` });
     await page.getByText("Your changes have been saved.").waitFor();
     await page.getByRole("link", { name: "Home" }).first().click();
     await page.getByRole("heading", { name: "Games" }).waitFor();
     assert.equal(await page.getByText("Middle-earth").count(), 0);
+    assert.deepEqual(page.errors, []);
+});
+
+test("A moderator lands on the reports, without the dashboard", async (t) => {
+    const moderator = { ...ME, siteRoles: ["moderator"] };
+    const api = {
+        ...API,
+        "POST /api/platform/users/actions/Load": moderator,
+        "POST /api/platform/users/actions/Touch": moderator,
+        "POST /api/platform/reports/actions/Count": { openCount: 0 },
+        "POST /api/platform/reports/actions/List": [],
+    };
+    const page = await open(t, "en-US/moderation", { api, signedIn: true });
+    await page.routeWebSocket(/hubs\/messenger/, () => {});
+    await page.start();
+
+    await page.waitForURL((url) => url.pathname.endsWith("/moderation/reports"));
+    await page.locator("app-moderation-nav a").first().waitFor();
+    assert.equal(await page.locator("app-moderation-nav a").count(), 2);
     assert.deepEqual(page.errors, []);
 });
 

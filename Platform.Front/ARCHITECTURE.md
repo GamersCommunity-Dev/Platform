@@ -41,7 +41,7 @@ The shell names **no game**. At startup, `GameRoutesService` reads `GET /api/pla
 registered game, with its sections, its search and its breadcrumb. The remote is only contacted on the first visit, so a
 game that is down never slows the shell. A game appears or disappears at the next page load, without a build.
 
-Administrators see every registered game and can close one entirely under `/moderation/games`.
+Administrators see every registered game and can close one entirely from the dashboard, `/moderation/stats`.
 
 ### Remotes — one front per game
 

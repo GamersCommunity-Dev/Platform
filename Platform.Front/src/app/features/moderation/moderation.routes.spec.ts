@@ -8,7 +8,10 @@ describe("moderationRoutes", () => {
         const children = moderationRoutes[0]?.children ?? [];
         expect(children.some((child) => child.path === "users")).toBeTrue();
         expect(children.some((child) => child.path === "reports")).toBeTrue();
-        expect(children.find((child) => child.path === "games")?.canActivate).toEqual([adminGuard]);
         expect(children.find((child) => child.path === "stats")?.canActivate).toEqual([adminGuard]);
+    });
+
+    it("opens on the dashboard", () => {
+        expect(moderationRoutes[0]?.children?.find((child) => child.path === "")?.redirectTo).toBe("stats");
     });
 });

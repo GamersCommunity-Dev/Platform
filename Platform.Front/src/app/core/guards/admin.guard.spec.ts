@@ -15,7 +15,7 @@ describe("adminGuard", () => {
         expect(run(true)).toBeTrue();
     });
 
-    it("sends moderators back to the directory", () => {
-        expect(run(false)).toEqual(TestBed.inject(Router).parseUrl("/moderation/users"));
+    it("sends moderators to the reports", () => {
+        expect(run(false)).toEqual(TestBed.inject(Router).parseUrl("/moderation/reports"));
     });
 });
