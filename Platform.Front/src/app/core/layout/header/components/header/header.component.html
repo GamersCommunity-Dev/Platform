@@ -114,12 +114,17 @@
                     [discriminator]="usersStore.user()?.discriminator ?? ''"
                 />
             </div>
-            <app-avatar
-                [src]="usersStore.user()?.avatarUrl"
+            <a
+                class="profile-link"
+                routerLink="/users/profile"
+                i18n-aria-label="@@core.header.profile"
+                aria-label="My profile"
                 [nbContextMenu]="usersStore.menuItems()!"
                 nbContextMenuTag="header-user"
                 nbContextMenuTrigger="hover"
-            />
+            >
+                <app-avatar [src]="usersStore.user()?.avatarUrl" />
+            </a>
         } @else {
             <button type="button" [nbSpinner]="usersStore.loading()" (click)="redirect('/users/login')" nbButton ghost>
                 <nb-icon icon="power-outline" pack="eva" i18n-aria-label="@@core.header.login" aria-label="Login" />

@@ -262,7 +262,12 @@ test("The bell lists a game's notification and opens the notification settings",
 });
 
 test("A visitor signs in with a password, then signs out", async (t) => {
-    const api = { ...API, "POST /api/auth/login": SESSION, "POST /api/auth/logout": null };
+    const api = {
+        ...API,
+        "POST /api/auth/login": SESSION,
+        "POST /api/auth/logout": null,
+        "POST /api/middleearth/Players/actions/Resolve": null,
+    };
     const page = await open(t, "en-US/users/login", { api });
     await page.routeWebSocket(/hubs\/messenger/, () => {});
     await page.start();
@@ -272,6 +277,11 @@ test("A visitor signs in with a password, then signs out", async (t) => {
     await page.getByRole("button", { name: "Log in" }).click();
 
     await page.waitForURL((url) => url.pathname.endsWith("/home"));
+    await page.locator("app-header app-avatar").click();
+    await page.waitForURL((url) => url.pathname.endsWith("/users/profile"));
+
+    // The menu under the avatar still opens on hover.
+    await page.mouse.move(0, 400);
     await page.locator("app-header app-avatar").hover();
     await page.getByRole("link", { name: "Logout" }).click();
     await page.getByText("Frodo").first().waitFor({ state: "detached" });

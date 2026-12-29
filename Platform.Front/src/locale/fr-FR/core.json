@@ -82,6 +82,7 @@
             },
             "moderation": " Modération {$START_BLOCK_IF}{$START_TAG_SPAN}{$INTERPOLATION}{$CLOSE_TAG_SPAN}{$CLOSE_BLOCK_IF}",
             "notifications": "Notifications",
+            "profile": "Mon profil",
             "search": "Rechercher"
         },
         "layout": {

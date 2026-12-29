@@ -1,6 +1,6 @@
 import { Component, inject, model } from "@angular/core";
 import { FormsModule } from "@angular/forms";
-import { Router } from "@angular/router";
+import { Router, RouterLink } from "@angular/router";
 import { GameMenuItem } from "@features/games/models/game-menu.model";
 import { GamesStore } from "@features/games/stores/games.store";
 import { ModerationReportsBadgeStore } from "@features/moderation/stores/moderation-reports-badge.store";
@@ -30,6 +30,7 @@ import { UserHandleComponent } from "@shared/components/user-handle/user-handle.
     selector: "app-header",
     imports: [
         FormsModule,
+        RouterLink,
         NbFormFieldModule,
         NbButtonModule,
         NbInputModule,
