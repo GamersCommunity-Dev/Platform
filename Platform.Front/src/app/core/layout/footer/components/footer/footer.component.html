@@ -1,10 +1,12 @@
-<span class="footer__title">
-    <span i18n="@@core.copyright">© {{ year() }}</span>
-    <span i18n="@@core.title" class="ml-sm">Gamers Community</span>
-</span>
-<nav class="footer__links" aria-label="Legal pages" i18n-aria-label="@@legal.nav.label">
+<!-- Not a nav element: Nebular already wraps the footer in one, and its theme paints a bar on every nav in there. -->
+<div class="footer__links" role="navigation" aria-label="Legal pages" i18n-aria-label="@@legal.nav.label">
     <a routerLink="/legal/notice" i18n="@@legal.nav.notice">Legal notice</a>
     <a routerLink="/legal/privacy" i18n="@@legal.nav.privacy">Privacy</a>
     <a routerLink="/legal/terms" i18n="@@legal.nav.terms">Terms</a>
     <a routerLink="/legal/report" i18n="@@legal.nav.report">Report a content</a>
-</nav>
+</div>
+<span class="footer__title">
+    <span i18n="@@core.copyright">© {{ year() }}</span>
+    &ngsp;
+    <span i18n="@@core.title">Gamers Community</span>
+</span>
