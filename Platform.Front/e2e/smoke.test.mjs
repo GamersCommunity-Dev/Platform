@@ -124,11 +124,8 @@ async function open(t, path, { api = { ...API }, signedIn = false } = {}) {
         if (request.method() === "OPTIONS") return route.fulfill({ status: 204, headers });
 
         const key = `${request.method()} ${new URL(request.url()).pathname}`;
-        page.requests.push({
-            key,
-            authorization: await request.headerValue("authorization"),
-            body: request.postData()?.startsWith("{") ? request.postDataJSON() : null,
-        });
+        const body = request.postData()?.startsWith("{") ? request.postDataJSON() : null;
+        page.requests.push({ key, authorization: await request.headerValue("authorization"), body });
         if (key === "POST /hubs/messenger/negotiate") {
             const transports = [{ transport: "WebSockets", transferFormats: ["Text"] }];
             const json = {
@@ -140,7 +137,7 @@ async function open(t, path, { api = { ...API }, signedIn = false } = {}) {
             return route.fulfill({ headers, json });
         }
         if (!(key in api)) page.errors.push(`Unexpected call: ${key}`);
-        const answer = api[key] ?? null;
+        const answer = (typeof api[key] === "function" ? api[key](body) : api[key]) ?? null;
         return route.fulfill(
             answer?.[REFUSED] ? { headers, status: answer.status, json: answer.json } : { headers, json: answer },
         );
@@ -943,14 +940,22 @@ test("A link in Whispers becomes a card, and a profile is shared by its link or 
         senderNickname: "Samwise",
         creationDate: NOW,
     });
-    const sam = { id: 2, publicId: SAM, nickname: "Samwise", discriminator: "0002", avatarUrl: "" };
+    const serverCards = {
+        [`/users/${SAM}`]: { kind: { en: "Player" }, title: "Samwise", suffix: "#0002", facts: [] },
+        [`/users/${ME.publicId}`]: { kind: { en: "Player" }, title: "Frodo", suffix: "#0001", facts: [] },
+        "/events/22222222-2222-2222-2222-222222222222": {
+            kind: { en: "Event" },
+            title: "Council of Elrond",
+            date: { at: NOW },
+            facts: [],
+        },
+    };
     const api = {
         ...API,
         "GET /api/platform/conversations": [conversation],
         [`GET /api/platform/conversations/${conversation.publicId}`]: conversation,
-        [`GET /api/platform/users/${SAM}`]: sam,
         [`GET /api/platform/users/${ME.publicId}`]: ME,
-        "GET /api/platform/events/22222222-2222-2222-2222-222222222222": API["GET /api/platform/events"][0],
+        "POST /api/platform/LinkCards/actions/Get": ({ path }) => serverCards[path],
         "POST /api/middleearth/Players/actions/Resolve": null,
         "POST /api/platform/messages": 1,
         "POST /api/platform/messages/actions/MarkRead": true,
