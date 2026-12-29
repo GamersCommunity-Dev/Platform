@@ -3,8 +3,9 @@
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 0.25rem 1.5rem;
+    gap: 0.5rem 1.5rem;
     width: 100%;
+    font-size: 0.88rem;
 }
 
 .footer__links {
@@ -14,8 +15,6 @@
 }
 
 .footer__links a {
-    color: inherit;
-    font-size: 0.88rem;
     text-decoration: none;
 }
 
@@ -24,18 +23,13 @@
     text-decoration: underline;
 }
 
-@media (max-width: 575px) {
-    .footer__title {
-        display: none;
+/* One centered column, the copyright last. */
+@media (max-width: 767px) {
+    :host {
+        flex-direction: column;
     }
 
     .footer__links {
-        justify-content: space-between;
-        gap: 0.15rem 0.75rem;
-        width: 100%;
-    }
-
-    .footer__links a {
-        font-size: 0.78rem;
+        justify-content: center;
     }
 }
