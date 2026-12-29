@@ -440,7 +440,8 @@ test("The profile gathers the outings and the requests of the games", async (t) 
     await page.getByRole("button", { name: "Changer mon avatar" }).click();
     const dialog = page.locator("app-avatar-dialog");
     const save = dialog.getByRole("button", { name: "Enregistrer l'avatar" });
-    assert.ok(await save.isDisabled());
+    // Nothing to save until another avatar is picked.
+    await dialog.getByRole("button", { name: "Enregistrer l'avatar", disabled: true }).waitFor();
     await dialog.getByRole("button", { name: "Avatar 5" }).click();
     await dialog.locator('[aria-pressed="true"]').waitFor();
     await shot("avatar-dialog");
