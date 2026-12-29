@@ -17,7 +17,7 @@ import { LOAD_GAME_LINK_CARDS } from "./load-game-link-cards";
 
 describe("LinkCardsService", () => {
     const ID = "0f8fad5b-d9cb-469f-a165-70867728950e";
-    const USER = `${environment.apiUrl}/platform/users/${ID}`;
+    const CARDS = `${environment.apiUrl}/platform/LinkCards/actions/Get`;
     const account = signal<string | null>("me");
     const available = signal(true);
     const game = new Game(
@@ -94,7 +94,7 @@ describe("LinkCardsService", () => {
 
     it("reads a player once for every message that names them", async () => {
         const cards = [service.resolve(`/users/${ID}`), service.resolve(`/users/${ID}?from=chat`)];
-        http.expectOne(USER).flush({ id: 2, publicId: ID, nickname: "Ada", discriminator: "0042", avatarUrl: "a.png" });
+        http.expectOne(CARDS).flush({ kind: { en: "Player" }, title: "Ada", suffix: "#0042", facts: [] });
 
         const [first, second] = await Promise.all(cards);
 
@@ -103,15 +103,15 @@ describe("LinkCardsService", () => {
     });
 
     it("reads again when the account changes", async () => {
-        const answer = { id: 2, publicId: ID, nickname: "Ada", discriminator: "0042", avatarUrl: "" };
+        const answer = { kind: { en: "Player" }, title: "Ada", suffix: "#0042", facts: [] };
         const before = service.resolve(`/users/${ID}`);
-        http.expectOne(USER).flush(answer);
+        http.expectOne(CARDS).flush(answer);
         await before;
 
         account.set(null);
         TestBed.tick();
         const after = service.resolve(`/users/${ID}`);
-        http.expectOne(USER).flush(answer);
+        http.expectOne(CARDS).flush(answer);
         await after;
     });
 

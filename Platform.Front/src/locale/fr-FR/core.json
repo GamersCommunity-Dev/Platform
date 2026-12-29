@@ -106,8 +106,7 @@
                 "event": "Événement",
                 "game": "Jeu",
                 "user": "Joueur"
-            },
-            "userLine": "Profil de la communauté"
+            }
         },
         "success": {
             "createdMsg": "Votre ajout est enregistré.",
