@@ -91,6 +91,25 @@
                 "message": "Site hors ligne — actualisation automatique dans {$PH}s"
             }
         },
+        "links": {
+            "copyFailed": "Votre navigateur a refusé la copie. Veuillez réessayer.",
+            "copyImage": "Copier l'image",
+            "copyLink": "Copier le lien",
+            "imageCopied": "Image copiée",
+            "imageSaved": "Image téléchargée",
+            "linkCopied": "Lien copié",
+            "locked": "Page réservée",
+            "lockedLine": "Tout le monde ne peut pas l'ouvrir.",
+            "missing": "Cette page n'existe plus",
+            "removeCard": "Envoyer le lien sans la carte",
+            "share": "Partager",
+            "type": {
+                "event": "Événement",
+                "game": "Jeu",
+                "user": "Joueur"
+            },
+            "userLine": "Profil de la communauté"
+        },
         "success": {
             "createdMsg": "Votre ajout est enregistré.",
             "createdTitle": "Ajouté",

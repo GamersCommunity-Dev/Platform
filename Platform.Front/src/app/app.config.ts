@@ -11,12 +11,14 @@ import { provideRouter, withComponentInputBinding } from "@angular/router";
 import { provideHttpClient, withInterceptors } from "@angular/common/http";
 import { provideAnimations } from "@angular/platform-browser/animations";
 import { conductLabels } from "@core/constants/conduct-labels";
+import { linkLabels } from "@core/constants/link-labels";
 import { AuthGuard } from "@core/guards/auth.guard";
 import { UnauthGuard } from "@core/guards/unauth.guard";
 import { authTokenInterceptor } from "@core/interceptors/auth-token.interceptor";
 import { errorInterceptor } from "@core/interceptors/error.interceptor";
 import { successInterceptor } from "@core/interceptors/success.interceptor";
 import { GameRoutesService } from "@core/federation/game-routes.service";
+import { LinkCardsService } from "@core/link-cards/link-cards.service";
 import { AuthTokenService } from "@core/services/auth-token.service";
 import { PermissionsService } from "@core/services/permissions.service";
 import { RoleService } from "@core/services/role.service";
@@ -40,7 +42,7 @@ import {
     NbCheckboxModule,
 } from "@nebular/theme";
 import { GC_ENVIRONMENT } from "@gamerscommunity-dev/gc-sdk";
-import { CONDUCT_LABELS, HOST_ACCOUNT } from "@gamerscommunity-dev/gc-ui";
+import { CONDUCT_LABELS, HOST_ACCOUNT, LINK_CARD_SOURCE, LINK_LABELS } from "@gamerscommunity-dev/gc-ui";
 import { UsersStore } from "@features/users/stores/users.store";
 import { environment } from "environments/environment";
 import { catchError, firstValueFrom, of, timeout } from "rxjs";
@@ -96,6 +98,9 @@ export const appConfig: ApplicationConfig = {
         // The games read the session again when it changes, so nobody has to reload the page.
         { provide: HOST_ACCOUNT, useFactory: () => inject(UsersStore).account },
         { provide: CONDUCT_LABELS, useFactory: conductLabels },
+        // The chats of the games show the pages of the whole site as cards.
+        { provide: LINK_CARD_SOURCE, useExisting: LinkCardsService },
+        { provide: LINK_LABELS, useFactory: linkLabels },
         { provide: NbRoleProvider, useClass: RoleService },
         PermissionsService,
         AuthGuard,

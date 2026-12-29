@@ -52,6 +52,11 @@
         }
     }
 
+    &__share {
+        align-self: flex-start;
+        margin-left: auto;
+    }
+
     &__meta {
         margin: 0.45rem 0 0;
         color: rgb(180 190 220 / 75%);

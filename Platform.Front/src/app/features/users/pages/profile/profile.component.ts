@@ -8,7 +8,7 @@ import { AvatarDialogComponent } from "@features/users/components/avatar-dialog/
 import { EventRequestsComponent } from "@features/users/components/event-requests/event-requests.component";
 import { NextOutingsComponent } from "@features/users/components/next-outings/next-outings.component";
 import { UsersStore } from "@features/users/stores/users.store";
-import { SkeletonComponent } from "@gamerscommunity-dev/gc-ui";
+import { ShareButtonComponent, SkeletonComponent } from "@gamerscommunity-dev/gc-ui";
 import { NbCardModule, NbDialogService, NbIconModule } from "@nebular/theme";
 import { GameTileComponent } from "@shared/components/game-tile/game-tile.component";
 import { UserHandleComponent } from "@shared/components/user-handle/user-handle.component";
@@ -20,6 +20,7 @@ import { UserHandleComponent } from "@shared/components/user-handle/user-handle.
         NbCardModule,
         NbIconModule,
         GameTileComponent,
+        ShareButtonComponent,
         SkeletonComponent,
         UserHandleComponent,
         AccountSectionComponent,

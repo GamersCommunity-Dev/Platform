@@ -91,6 +91,25 @@
                 "message": "Site offline — auto refresh in {$PH}s"
             }
         },
+        "links": {
+            "copyFailed": "Your browser refused the copy. Please try again.",
+            "copyImage": "Copy the image",
+            "copyLink": "Copy the link",
+            "imageCopied": "Image copied",
+            "imageSaved": "Image downloaded",
+            "linkCopied": "Link copied",
+            "locked": "Restricted page",
+            "lockedLine": "Not everyone can open it.",
+            "missing": "This page no longer exists",
+            "removeCard": "Send the link without its card",
+            "share": "Share",
+            "type": {
+                "event": "Event",
+                "game": "Game",
+                "user": "Player"
+            },
+            "userLine": "Community profile"
+        },
         "success": {
             "createdMsg": "Your addition has been saved.",
             "createdTitle": "Added",
