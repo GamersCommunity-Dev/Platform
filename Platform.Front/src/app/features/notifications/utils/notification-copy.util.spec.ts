@@ -77,7 +77,7 @@ describe("notification-copy utils", () => {
         expect(localizeNotificationTitle(item, "de-DE")).toBe("New application");
         expect(localizeNotificationBody(item, "fr-FR")).toBe("Thrall wants to join");
         expect(notificationSourceLabel(item)).toBe("World Of Warcraft");
-        expect(notificationSourceLabel(notification({ title: "x" }))).toBeNull();
+        expect(notificationSourceLabel(notification({ title: "x" }))).toBe("Gamers Community");
         expect(pickLocalized(null, "en")).toBeNull();
     });
 });

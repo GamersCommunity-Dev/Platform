@@ -37,7 +37,7 @@
             @for (source of sources(); track source.idGame) {
                 <section class="notification-preferences__source">
                     <header class="notification-preferences__source-header">
-                        @if (source.logoUrl; as logo) {
+                        @if (sourceLogo(source); as logo) {
                             <img class="notification-preferences__logo" [src]="logo" alt="" />
                         } @else {
                             <nb-icon class="notification-preferences__logo" icon="people-outline" pack="eva" />

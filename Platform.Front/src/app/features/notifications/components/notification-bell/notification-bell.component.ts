@@ -9,6 +9,7 @@ import {
     localizeNotificationBody,
     localizeNotificationTitle,
     notificationSourceLabel,
+    PLATFORM_LOGO_URL,
 } from "@features/notifications/utils/notification-copy.util";
 import { NbButtonModule, NbDialogService, NbIconModule, NbTooltipModule } from "@nebular/theme";
 import { SkeletonComponent } from "@gamerscommunity-dev/gc-ui";
@@ -81,13 +82,13 @@ export class NotificationBellComponent {
         return localizeNotificationBody(item, this.locale);
     }
 
-    /** Name of the game that sent the item, or null for the platform's own. */
+    /** Name of the game that sent the item, or of the site for the platform's own. */
     public sourceOf(item: AppNotification): string | null {
         return notificationSourceLabel(item);
     }
 
     public logoOf(item: AppNotification): string | null {
-        return item.idGame === null ? null : (this.gameLogos().get(item.idGame) ?? null);
+        return item.idGame === null ? PLATFORM_LOGO_URL : (this.gameLogos().get(item.idGame) ?? null);
     }
 
     public openPreferences(): void {

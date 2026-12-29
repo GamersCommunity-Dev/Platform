@@ -78,10 +78,13 @@ export function localizeNotificationTitle(item: AppNotification, locale = "en"):
     }
 }
 
-/** Name of the game that sent the notification, or null for the platform's own. */
+/** Site logo, shown on what the platform itself sends. Relative to the base href, as in `index.html`. */
+export const PLATFORM_LOGO_URL = "logo.png";
+
+/** Name of the source: the game that sent the notification, or the site for the platform's own. */
 export function notificationSourceLabel(item: AppNotification): string | null {
     if (item.idGame === null) {
-        return null;
+        return $localize`:@@core.title:Gamers Community`;
     }
     const payload = parseNotificationPayload(item.payloadJson);
     return payload.gameTitle?.trim() || payload.game || null;
