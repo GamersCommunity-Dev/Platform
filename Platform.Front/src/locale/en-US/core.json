@@ -106,8 +106,7 @@
                 "event": "Event",
                 "game": "Game",
                 "user": "Player"
-            },
-            "userLine": "Community profile"
+            }
         },
         "success": {
             "createdMsg": "Your addition has been saved.",
