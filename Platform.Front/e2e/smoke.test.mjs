@@ -954,6 +954,13 @@ test("A link in Whispers becomes a card, and a profile is shared by its link or 
         ...API,
         "GET /api/platform/conversations": [conversation],
         [`GET /api/platform/conversations/${conversation.publicId}`]: conversation,
+        [`GET /api/platform/users/${SAM}`]: {
+            id: 2,
+            publicId: SAM,
+            nickname: "Samwise",
+            discriminator: "0002",
+            avatarUrl: "",
+        },
         [`GET /api/platform/users/${ME.publicId}`]: ME,
         "POST /api/platform/LinkCards/actions/Get": ({ path }) => serverCards[path],
         "POST /api/middleearth/Players/actions/Resolve": null,
