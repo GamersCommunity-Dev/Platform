@@ -21,6 +21,8 @@ export class Conversation {
         public peerDiscriminator: string,
         public peerAvatarUrl: string,
         public members: ConversationMember[] = [],
+        /** Shell path of the guild or team page, empty for other conversations. */
+        public pagePath = "",
     ) {}
 
     public get isGroup(): boolean {
@@ -55,6 +57,7 @@ export class Conversation {
             dto.peerDiscriminator ?? "",
             dto.peerAvatarUrl ?? "",
             (dto.members ?? []).map((member) => ConversationMember.fromDto(member)),
+            dto.pagePath ?? "",
         );
     }
 
@@ -76,6 +79,7 @@ export class Conversation {
             this.peerDiscriminator,
             this.peerAvatarUrl,
             this.members,
+            this.pagePath,
         );
     }
 
@@ -97,6 +101,7 @@ export class Conversation {
             this.peerDiscriminator,
             this.peerAvatarUrl,
             this.members,
+            this.pagePath,
         );
     }
 }

@@ -56,6 +56,7 @@ export class MessengerStore {
         const conversation = this.selectedConversation();
         return conversation?.pictureUrl || conversation?.peerAvatarUrl || "";
     });
+    public readonly selectedPagePath = computed(() => this.selectedConversation()?.pagePath ?? "");
     public readonly selectedIsGroup = computed(() => this.selectedConversation()?.isGroup ?? false);
     public readonly selectedIsOwner = computed(() => this.selectedConversation()?.isOwner ?? false);
     public readonly selectedMembers = computed(() => this.selectedConversation()?.members ?? []);

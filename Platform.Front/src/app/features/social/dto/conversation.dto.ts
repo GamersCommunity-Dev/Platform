@@ -9,6 +9,8 @@ export interface ConversationDto {
     idOwner?: number | null;
     isOwner: boolean;
     membershipLocked?: boolean;
+    /** Shell path of the guild or team page, absent when its game is not on the site. */
+    pagePath?: string | null;
     creationDate: string;
     lastMessage?: string | null;
     lastDate?: string | null;
