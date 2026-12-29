@@ -3,7 +3,7 @@ import { NotificationKindPreferenceDto } from "@features/notifications/dto/notif
 import { NotificationSourcePreferences } from "@features/notifications/models/notification-source-preferences.model";
 import { NotificationKinds } from "@features/notifications/models/notification-kinds";
 import { NotificationPreferencesService } from "@features/notifications/services/notification-preferences.service";
-import { pickLocalized } from "@features/notifications/utils/notification-copy.util";
+import { pickLocalized, PLATFORM_LOGO_URL } from "@features/notifications/utils/notification-copy.util";
 import { SkeletonComponent } from "@gamerscommunity-dev/gc-ui";
 import { NbButtonModule, NbCardModule, NbDialogRef, NbIconModule, NbToggleModule } from "@nebular/theme";
 import { firstValueFrom } from "rxjs";
@@ -37,6 +37,10 @@ export class NotificationPreferencesDialogComponent implements OnInit {
 
     public sourceTitle(source: NotificationSourcePreferences): string {
         return source.isPlatform ? $localize`:@@notifications.preferences.platform:Community` : (source.title ?? "");
+    }
+
+    public sourceLogo(source: NotificationSourcePreferences): string | null {
+        return source.isPlatform ? PLATFORM_LOGO_URL : source.logoUrl;
     }
 
     public kindLabel(kind: NotificationKindPreferenceDto): string {
