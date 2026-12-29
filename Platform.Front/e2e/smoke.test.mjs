@@ -460,7 +460,8 @@ test("A page for members sends the visitor away", async (t) => {
     assert.ok(!page.requests.some((request) => request.key.includes("friends")));
 });
 
-test("A game loads in the shell and shares its Angular", async (t) => {
+/** Serves the front of the game, with these routes. */
+async function playGame(page, routes) {
     const shell = JSON.parse(await readFile(join(ROOT, "fr-FR/remoteEntry.json"), "utf8"));
     const names = ["@angular/core", "@angular/router", "@angular/common/http"];
     const remoteEntry = {
@@ -468,6 +469,15 @@ test("A game loads in the shell and shares its Angular", async (t) => {
         exposes: [{ key: "./Routes", outFileName: "Routes.js" }],
         shared: shell.shared.filter((s) => names.includes(s.packageName)),
     };
+    await page.route(`${GAME}/**`, (route) => {
+        const headers = { "Access-Control-Allow-Origin": "*" };
+        return route.request().url() === `${GAME}/fr-FR/remoteEntry.json`
+            ? route.fulfill({ headers, json: remoteEntry })
+            : route.fulfill({ headers, contentType: "text/javascript; charset=utf-8", body: routes });
+    });
+}
+
+test("A game loads in the shell and shares its Angular", async (t) => {
     // Injecting the shell's router only works when both sides run the same Angular instance.
     const routes = `
         import { inject, ɵɵdefineComponent, ɵɵtext } from "@angular/core";
@@ -493,12 +503,7 @@ test("A game loads in the shell and shares its Angular", async (t) => {
         "PUT /api/middleearth/hobbits/1": {},
     };
     const page = await open(t, "fr-FR/middle-earth", { api });
-    await page.route(`${GAME}/**`, (route) => {
-        const headers = { "Access-Control-Allow-Origin": "*" };
-        return route.request().url() === `${GAME}/fr-FR/remoteEntry.json`
-            ? route.fulfill({ headers, json: remoteEntry })
-            : route.fulfill({ headers, contentType: "text/javascript; charset=utf-8", body: routes });
-    });
+    await playGame(page, routes);
     await page.start();
 
     await page.getByText("Shared router at /").waitFor();
@@ -508,6 +513,53 @@ test("A game loads in the shell and shares its Angular", async (t) => {
     await page.getByText("Vos modifications sont enregistrées.").waitFor();
     if (process.env.SCREENSHOTS) await page.screenshot({ path: `${process.env.SCREENSHOTS}/confirmation.png` });
     assert.equal(await page.locator("nb-toast").count(), 1);
+    assert.deepEqual(page.errors, []);
+});
+
+test("The name of a guild in Whispers opens its page", async (t) => {
+    const conversation = {
+        publicId: "66666666-6666-6666-6666-666666666666",
+        kind: "guild",
+        title: "Fellowship",
+        displayTitle: "Fellowship",
+        pagePath: "/middle-earth/guilds/99999999-9999-9999-9999-999999999999",
+        isOwner: false,
+        creationDate: NOW,
+    };
+    const api = {
+        ...API,
+        "GET /api/platform/conversations": [conversation],
+        [`GET /api/platform/conversations/${conversation.publicId}`]: conversation,
+        "POST /api/platform/messages/actions/ListThread": [],
+        "POST /api/platform/messages/actions/MarkRead": true,
+    };
+    const page = await open(t, "fr-FR/home", { api, signedIn: true });
+    await page.routeWebSocket(/hubs\/messenger/, () => {});
+    await playGame(
+        page,
+        `
+        import { ɵɵdefineComponent, ɵɵtext } from "@angular/core";
+        class Guild {
+            static ɵfac = () => new Guild();
+            static ɵcmp = ɵɵdefineComponent({
+                type: Guild, selectors: [["guild"]], decls: 1, vars: 0,
+                template: (mode) => { if (mode & 1) ɵɵtext(0, "Page of the guild"); },
+            });
+        }
+        export const middleEarthRoutes = [{ path: "guilds/:publicId", component: Guild }];`,
+    );
+    await page.start();
+
+    await page.locator(".messenger-dock__fab").click();
+    const panel = page.locator(".messenger-dock__panel");
+    await panel.getByRole("button", { name: "Fellowship" }).click();
+    await panel.getByRole("heading").getByRole("button", { name: "Fellowship" }).hover();
+    if (process.env.SCREENSHOTS) await page.screenshot({ path: `${process.env.SCREENSHOTS}/whispers-guild.png` });
+    await panel.getByRole("heading").getByRole("button", { name: "Fellowship" }).click();
+
+    await page.getByText("Page of the guild").waitFor();
+    assert.ok(page.url().endsWith(conversation.pagePath));
+    assert.equal(await panel.count(), 0);
     assert.deepEqual(page.errors, []);
 });
 

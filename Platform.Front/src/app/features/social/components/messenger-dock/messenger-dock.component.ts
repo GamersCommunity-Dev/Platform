@@ -358,6 +358,11 @@ export class MessengerDockComponent implements OnInit, OnDestroy {
         this.messengerStore.close();
     }
 
+    public openRosterPage(path: string): void {
+        void this.router.navigateByUrl(path);
+        this.messengerStore.close();
+    }
+
     private readonly handleChatScroll = (): void => {
         this.onMessagesScroll();
     };

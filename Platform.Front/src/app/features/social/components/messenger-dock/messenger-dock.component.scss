@@ -66,6 +66,12 @@
     text-decoration: underline;
 }
 
+.messenger-dock__peer-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
 .messenger-dock__offline {
     margin: 0;
     padding: 0.65rem 0.9rem;

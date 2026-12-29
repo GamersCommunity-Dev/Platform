@@ -7,6 +7,7 @@ using GamersCommunity.Core.Services;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using Platform.Consumer.Configuration;
+using Platform.Consumer.Integration;
 using Platform.Consumer.Realtime;
 using Platform.Consumer.Security;
 using Platform.Database.Context;
@@ -89,6 +90,7 @@ public class ConversationsService(
             .Select(m => new { m.IdConversation, m.IdSender, m.Content, m.CreationDate, m.PublicId, m.Kind })
             .ToListAsync(ct);
 
+        var gameUrls = await LoadGameUrlsAsync(conversations, ct);
         var result = new List<ConversationDto>(conversations.Count);
         foreach (var conversation in conversations)
         {
@@ -106,7 +108,7 @@ public class ConversationsService(
                 && (membership.LastReadAt is null || m.CreationDate > membership.LastReadAt));
             var lastPlain = last is null ? null : cipher.Decrypt(last.Content);
 
-            result.Add(MapDto(me, conversation, convMembers, lastPlain, last?.CreationDate, unread, includeMembers: false));
+            result.Add(MapDto(me, conversation, convMembers, lastPlain, last?.CreationDate, unread, includeMembers: false, pagePath: RosterPagePath.Resolve(conversation.ManagedKey, gameUrls)));
         }
 
         return result
@@ -132,7 +134,17 @@ public class ConversationsService(
             && m.Kind == MessageKind.Text
             && (membership.LastReadAt is null || m.CreationDate > membership.LastReadAt));
         var lastPlain = last is null ? null : cipher.Decrypt(last.Content);
-        return MapDto(me, conversation, members, lastPlain, last?.CreationDate, unread, includeMembers: true, membership);
+        var gameUrls = await LoadGameUrlsAsync([conversation], ct);
+        return MapDto(
+            me,
+            conversation,
+            members,
+            lastPlain,
+            last?.CreationDate,
+            unread,
+            includeMembers: true,
+            membership,
+            RosterPagePath.Resolve(conversation.ManagedKey, gameUrls));
     }
 
     private async Task<ConversationDto> CreateMineAsync(BusMessage message, CancellationToken ct)
@@ -423,6 +435,15 @@ public class ConversationsService(
                     || (f.IdFriendAsking == b && f.IdFriendReceive == a)),
             ct);
 
+    /// <summary>Games open on the site, read only when a conversation belongs to one.</summary>
+    private async Task<List<string>> LoadGameUrlsAsync(IEnumerable<Conversation> conversations, CancellationToken ct) =>
+        conversations.Any(c => c.ManagedKey is not null)
+            ? await context.Games.AsNoTracking()
+                .Where(g => !g.IsDisabled && g.Manifest != null)
+                .Select(g => g.UrlValue)
+                .ToListAsync(ct)
+            : [];
+
     private async Task<List<MemberRow>> LoadMembersAsync(IReadOnlyCollection<int> conversationIds, CancellationToken ct)
     {
         return await (
@@ -670,7 +691,8 @@ public class ConversationsService(
         DateTime? lastDate,
         int unreadCount,
         bool includeMembers,
-        ConversationMember? membership = null)
+        ConversationMember? membership = null,
+        string? pagePath = null)
     {
         var peer = conversation.Kind == ConversationKind.Dm
             ? members.FirstOrDefault(m => m.IdUser != me)
@@ -687,6 +709,7 @@ public class ConversationsService(
             IdOwner = conversation.IdOwner,
             IsOwner = isOwner,
             MembershipLocked = IsManagedRosterChannel(conversation.Kind),
+            PagePath = pagePath,
             CreationDate = conversation.CreationDate,
             LastMessage = lastContent,
             LastDate = lastDate,
@@ -996,6 +1019,7 @@ public class ConversationsService(
         public int? IdOwner { get; set; }
         public bool IsOwner { get; set; }
         public bool MembershipLocked { get; set; }
+        public string? PagePath { get; set; }
         public DateTime CreationDate { get; set; }
         public string? LastMessage { get; set; }
         public DateTime? LastDate { get; set; }

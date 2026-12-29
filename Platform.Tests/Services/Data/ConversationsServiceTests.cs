@@ -182,6 +182,47 @@ public class ConversationsServiceTests : IClassFixture<FakeDataset>
         Assert.Equal(0, await context.ConversationMembers.CountAsync(m => m.IdConversation == conversationId));
     }
 
+    [Fact]
+    public async Task Members_get_the_page_of_the_guild_unless_its_game_is_closed()
+    {
+        var context = _dataset.CreateFakeContext();
+        var game = await context.Games.FirstAsync(g => g.UrlValue == "/game-a");
+        game.Manifest = "{}";
+        await context.SaveChangesAsync();
+        var service = CreateService(context);
+        const string guildId = "77777777-7777-7777-7777-777777777777";
+        var created = JsonSafe.Deserialize<GuildChannelDto>(await service.HandleAsync(GuildMessage("ENSURE_GUILD", new
+        {
+            ManagedKey = $"ga:guild:{guildId}",
+            Title = "Ironforge",
+            OwnerUserPublicId = OwnerPublicId,
+        })))!;
+        var owner = await context.Users.AsNoTracking().FirstAsync(u => u.PublicId == OwnerPublicId);
+
+        Assert.Equal($"/game-a/guilds/{guildId}", await ListedPageAsync());
+        Assert.Equal($"/game-a/guilds/{guildId}", (await GetAsync()).PagePath);
+
+        game.IsDisabled = true;
+        await context.SaveChangesAsync();
+        Assert.Null(await ListedPageAsync());
+
+        async Task<string?> ListedPageAsync() =>
+            JsonSafe.Deserialize<List<GuildChannelDto>>(await service.HandleAsync(OwnerMessage("LIST")))!
+                .Single(c => c.PublicId == created.PublicId).PagePath;
+
+        async Task<GuildChannelDto> GetAsync() =>
+            JsonSafe.Deserialize<GuildChannelDto>(await service.HandleAsync(OwnerMessage("GET")))!;
+
+        BusMessage OwnerMessage(string action) => new()
+        {
+            Type = BusServiceTypeEnum.DATA,
+            Resource = "Conversations",
+            Action = action,
+            PublicId = created.PublicId,
+            Caller = new CallerIdentity { Subject = owner.IdKeycloak.ToString("D") },
+        };
+    }
+
     private static ConversationsService CreateService(GamersCommunityDbContext context) =>
         new(
             context,
@@ -216,5 +257,6 @@ public class ConversationsServiceTests : IClassFixture<FakeDataset>
         public string? Title { get; set; }
         public string? PictureUrl { get; set; }
         public bool MembershipLocked { get; set; }
+        public string? PagePath { get; set; }
     }
 }

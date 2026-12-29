@@ -21,9 +21,23 @@ describe("Conversation", () => {
             creationDate: "2026-10-12T00:00:00Z",
             pictureUrl: "https://assets.example.test/guild.svg",
         });
+        expect(guild.pagePath).toBe("");
         expect(guild.isGroup).toBeTrue();
         expect(guild.membershipLocked).toBeTrue();
         expect(guild.pictureUrl).toBe("https://assets.example.test/guild.svg");
+    });
+
+    it("keeps the guild or team page through updates", () => {
+        const team = Conversation.fromDto({
+            publicId: "c-team",
+            kind: "team",
+            displayTitle: "Knights#0001",
+            isOwner: false,
+            creationDate: "2026-10-12T00:00:00Z",
+            pagePath: "/chess-arena/teams/1",
+        });
+        const next = team.withUnreadCount(1).withPreview("hi", new Date("2026-10-12T01:00:00Z"));
+        expect(next.pagePath).toBe("/chess-arena/teams/1");
     });
 
     it("updates unread and preview without mutating identity", () => {

@@ -39,7 +39,11 @@
                             </span>
                         }
                         <h2 class="messenger-dock__title">
-                            @if (messengerStore.selectedIsGroup()) {
+                            @if (messengerStore.selectedPagePath(); as path) {
+                                <button type="button" class="messenger-dock__peer-link" (click)="openRosterPage(path)">
+                                    <span class="messenger-dock__peer-name">{{ messengerStore.selectedLabel() }}</span>
+                                </button>
+                            } @else if (messengerStore.selectedIsGroup()) {
                                 {{ messengerStore.selectedLabel() }}
                             } @else if (messengerStore.selectedPeerPublicId(); as publicId) {
                                 <button
