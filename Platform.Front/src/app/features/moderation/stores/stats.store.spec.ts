@@ -1,9 +1,12 @@
+import { signal } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
 import { of, throwError } from "rxjs";
 import { StatsDashboardDto } from "../dto/stats-dashboard.dto";
+import { StaffGame } from "../models/staff-game.model";
 import { gameStatLabel, StatsDashboard } from "../models/stats-dashboard.model";
 import { ServiceVersionsService } from "../services/service-versions.service";
 import { StatsService } from "../services/stats.service";
+import { StaffGamesStore } from "./staff-games.store";
 import { StatsStore } from "./stats.store";
 
 describe("StatsStore", () => {
@@ -43,8 +46,10 @@ describe("StatsStore", () => {
     let service: jasmine.SpyObj<StatsService>;
     let versions: jasmine.SpyObj<ServiceVersionsService>;
     let store: StatsStore;
+    const registered = signal<StaffGame[]>([]);
 
     beforeEach(() => {
+        registered.set([]);
         service = jasmine.createSpyObj<StatsService>("StatsService", ["dashboard"]);
         versions = jasmine.createSpyObj<ServiceVersionsService>("ServiceVersionsService", ["read"]);
         versions.read.and.returnValue(of({ gateway: "0.1.1", shell: "0.1.2", games: { 1: "0.1.3", 2: null } }));
@@ -53,6 +58,7 @@ describe("StatsStore", () => {
                 StatsStore,
                 { provide: StatsService, useValue: service },
                 { provide: ServiceVersionsService, useValue: versions },
+                { provide: StaffGamesStore, useValue: { rows: registered } },
             ],
         });
         store = TestBed.inject(StatsStore);
@@ -98,6 +104,23 @@ describe("StatsStore", () => {
 
         expect(store.services().map((s) => s.drift)).toEqual([false, true, true, false]);
     });
+
+    it("keeps a disabled game in the fleet, at its place, so that it can be enabled again", async () => {
+        service.dashboard.and.returnValue(of(StatsDashboard.fromDto(dto)));
+        await store.reload();
+
+        registered.set([registeredGame(3, "Dice Hall", true), registeredGame(1, "Chess Arena", false)]);
+
+        const games = store.services().filter((s) => s.kind === "game");
+        expect(games.map((s) => s.title)).toEqual(["Chess Arena", "Dice Hall", "Go Club"]);
+        expect(games.map((s) => s.game?.isDisabled)).toEqual([false, true, undefined]);
+        expect(games[1]?.parts).toEqual([]);
+    });
+
+    function registeredGame(id: number, title: string, isDisabled: boolean): StaffGame {
+        const dto = { id, title, urlValue: "", logoUrl: "", genre: "Board", isDisabled };
+        return StaffGame.fromDto({ ...dto, frontUrl: null, lastSeenAt: null });
+    }
 
     it("stops loading when the Platform refuses", async () => {
         service.dashboard.and.returnValue(throwError(() => new Error("403")));

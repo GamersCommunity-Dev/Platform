@@ -7,7 +7,6 @@
             "home": "Home",
             "login": "Sign in",
             "moderation": {
-                "games": "Games",
                 "label": "Moderation",
                 "reports": "Reports",
                 "stats": "Dashboard",

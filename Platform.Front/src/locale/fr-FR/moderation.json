@@ -30,11 +30,7 @@
         "games": {
             "disable": " Désactiver ",
             "disabled": "Désactivé",
-            "empty": "Aucun jeu ne s'est encore enregistré.",
-            "enable": " Activer ",
-            "lastSeen": "Dernière annonce",
-            "lead": " Les jeux s'enregistrent d'eux-mêmes au démarrage. En désactiver un ferme ses pages et son API pour tout le monde, sans toucher à ses données. ",
-            "title": "Jeux enregistrés"
+            "enable": " Activer "
         },
         "mute": {
             "bannerTitle": "Un modérateur vous a rendu muet",
@@ -42,7 +38,6 @@
             "until": "Jusqu'au {$INTERPOLATION}"
         },
         "nav": {
-            "games": " Jeux ",
             "reports": " Signalements {$START_BLOCK_IF}{$START_TAG_SPAN}{$INTERPOLATION}{$CLOSE_TAG_SPAN}{$CLOSE_BLOCK_IF}",
             "stats": " Tableau de bord ",
             "users": " Utilisateurs "
@@ -102,7 +97,7 @@
             "community": "Communauté",
             "drift": "Versions différentes",
             "fleet": "Flotte",
-            "fleetHint": "Version de chaque micro-service",
+            "fleetHint": " Version de chaque micro-service. Désactiver un jeu ferme ses pages et son API pour tout le monde, sans toucher à ses données. ",
             "friendRequests": "Demandes d'ami",
             "games": "Jeux",
             "generatedAt": "Calculé le",

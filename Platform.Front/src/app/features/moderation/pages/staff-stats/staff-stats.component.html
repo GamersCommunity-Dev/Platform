@@ -11,8 +11,8 @@
             @if (store.dashboard(); as dashboard) {
                 <div class="readout" aria-live="polite">
                     <span class="readout__systems">
-                        <span class="led" [class.led--warn]="online() < store.services().length"></span>
-                        <strong class="readout__count">{{ online() }}/{{ store.services().length }}</strong>
+                        <span class="led" [class.led--warn]="online() < expected().length"></span>
+                        <strong class="readout__count">{{ online() }}/{{ expected().length }}</strong>
                         <span i18n="@@moderation.stats.systemsOnline">systems online</span>
                     </span>
                     <span class="readout__time">
@@ -47,13 +47,17 @@
         <h2 class="hud-heading">
             <span class="hud-heading__index" aria-hidden="true">01</span>
             <span i18n="@@moderation.stats.fleet">Fleet</span>
-            <small class="hud-heading__hint" i18n="@@moderation.stats.fleetHint">Version of every microservice</small>
+            <small class="hud-heading__hint" i18n="@@moderation.stats.fleetHint">
+                Version of every microservice. Disabling a game closes its pages and its API for everyone and keeps its
+                data.
+            </small>
         </h2>
-        <div class="fleet">
+        <div class="fleet" [nbSpinner]="games.busy()">
             @for (service of store.services(); track service.key) {
                 <article
                     class="hud-panel unit"
-                    [class.unit--offline]="!service.online"
+                    [class.unit--offline]="!service.online && !service.game?.isDisabled"
+                    [class.unit--disabled]="service.game?.isDisabled"
                     [class.unit--drift]="service.drift"
                 >
                     <header class="unit__head">
@@ -64,8 +68,12 @@
                         }
                         <strong class="unit__name">{{ service.title }}</strong>
                         <span class="unit__status">
-                            <span class="led" [class.led--off]="!service.online"></span>
-                            @if (service.online) {
+                            @if (!service.game?.isDisabled) {
+                                <span class="led" [class.led--off]="!service.online"></span>
+                            }
+                            @if (service.game?.isDisabled) {
+                                <span i18n="@@moderation.games.disabled">Disabled</span>
+                            } @else if (service.online) {
                                 <span i18n="@@moderation.stats.online">Online</span>
                             } @else {
                                 <span i18n="@@moderation.stats.offline">Offline</span>
@@ -117,6 +125,36 @@
                                 </span>
                             }
                         </footer>
+                    }
+                    @if (service.game; as game) {
+                        @if (game.isDisabled) {
+                            <button
+                                class="unit__switch"
+                                type="button"
+                                nbButton
+                                size="small"
+                                status="primary"
+                                [disabled]="games.busy()"
+                                (click)="setDisabled(game, false)"
+                                i18n="@@moderation.games.enable"
+                            >
+                                Enable
+                            </button>
+                        } @else {
+                            <button
+                                class="unit__switch"
+                                type="button"
+                                nbButton
+                                size="small"
+                                status="danger"
+                                outline
+                                [disabled]="games.busy()"
+                                (click)="setDisabled(game, true)"
+                                i18n="@@moderation.games.disable"
+                            >
+                                Disable
+                            </button>
+                        }
                     }
                 </article>
             }

@@ -12,7 +12,22 @@ export const moderationRoutes: Routes = [
         path: "",
         canActivate: [staffGuard],
         children: [
-            { path: "", pathMatch: "full", redirectTo: "users" },
+            { path: "", pathMatch: "full", redirectTo: "stats" },
+            {
+                path: "stats",
+                canActivate: [adminGuard],
+                data: { breadcrumb: $localize`:@@core.breadcrumb.moderation.stats:Dashboard` },
+                providers: [StaffGamesStore, StatsStore],
+                loadComponent: () =>
+                    import("./pages/staff-stats/staff-stats.component").then((m) => m.StaffStatsComponent),
+            },
+            {
+                path: "reports",
+                data: { breadcrumb: $localize`:@@core.breadcrumb.moderation.reports:Reports` },
+                providers: [ReportsStore],
+                loadComponent: () =>
+                    import("./pages/staff-reports/staff-reports.component").then((m) => m.StaffReportsComponent),
+            },
             {
                 path: "users",
                 data: { breadcrumb: $localize`:@@core.breadcrumb.moderation.users:Users` },
@@ -28,29 +43,6 @@ export const moderationRoutes: Routes = [
                     import("./pages/staff-user-detail/staff-user-detail.component").then(
                         (m) => m.StaffUserDetailComponent,
                     ),
-            },
-            {
-                path: "reports",
-                data: { breadcrumb: $localize`:@@core.breadcrumb.moderation.reports:Reports` },
-                providers: [ReportsStore],
-                loadComponent: () =>
-                    import("./pages/staff-reports/staff-reports.component").then((m) => m.StaffReportsComponent),
-            },
-            {
-                path: "games",
-                canActivate: [adminGuard],
-                data: { breadcrumb: $localize`:@@core.breadcrumb.moderation.games:Games` },
-                providers: [StaffGamesStore],
-                loadComponent: () =>
-                    import("./pages/staff-games/staff-games.component").then((m) => m.StaffGamesComponent),
-            },
-            {
-                path: "stats",
-                canActivate: [adminGuard],
-                data: { breadcrumb: $localize`:@@core.breadcrumb.moderation.stats:Dashboard` },
-                providers: [StatsStore],
-                loadComponent: () =>
-                    import("./pages/staff-stats/staff-stats.component").then((m) => m.StaffStatsComponent),
             },
         ],
     },

@@ -5,6 +5,7 @@ import { buildServiceCards } from "../models/service-card.model";
 import { StatsDashboard } from "../models/stats-dashboard.model";
 import { ServiceVersionsService } from "../services/service-versions.service";
 import { StatsService } from "../services/stats.service";
+import { StaffGamesStore } from "./staff-games.store";
 
 @Injectable()
 export class StatsStore {
@@ -13,12 +14,13 @@ export class StatsStore {
     /** Fleet of microservices with their versions; the browser's own readings fill in once they arrive. */
     public readonly services = computed(() => {
         const dashboard = this.$dashboard();
-        return dashboard ? buildServiceCards(dashboard, this.$fronts()) : [];
+        return dashboard ? buildServiceCards(dashboard, this.$fronts(), this.staffGames.rows()) : [];
     });
     public readonly versionsLoading = computed(() => this.$fronts() === null);
 
     private readonly service = inject(StatsService);
     private readonly versions = inject(ServiceVersionsService);
+    private readonly staffGames = inject(StaffGamesStore);
 
     private readonly $dashboard = signal<StatsDashboard | null>(null);
     private readonly $fronts = signal<FrontVersions | null>(null);

@@ -226,6 +226,20 @@
             opacity: 0.6;
         }
     }
+
+    &--disabled {
+        .unit__logo,
+        .unit__name {
+            filter: grayscale(1);
+            opacity: 0.6;
+        }
+    }
+}
+
+// At the bottom of the card, whatever the height of its neighbours.
+.unit__switch {
+    align-self: flex-end;
+    margin-top: auto;
 }
 
 .unit__head {

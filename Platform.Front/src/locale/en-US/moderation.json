@@ -30,11 +30,7 @@
         "games": {
             "disable": " Disable ",
             "disabled": "Disabled",
-            "empty": "No game has registered yet.",
-            "enable": " Enable ",
-            "lastSeen": "Last announcement",
-            "lead": " Games register themselves when they start. Disabling one closes its pages and its API for everyone and keeps its data. ",
-            "title": "Registered games"
+            "enable": " Enable "
         },
         "mute": {
             "bannerTitle": "A moderator muted you",
@@ -42,7 +38,6 @@
             "until": "Until {$INTERPOLATION}"
         },
         "nav": {
-            "games": " Games ",
             "reports": " Reports {$START_BLOCK_IF}{$START_TAG_SPAN}{$INTERPOLATION}{$CLOSE_TAG_SPAN}{$CLOSE_BLOCK_IF}",
             "stats": " Dashboard ",
             "users": " Users "
@@ -102,7 +97,7 @@
             "community": "Community",
             "drift": "Versions differ",
             "fleet": "Fleet",
-            "fleetHint": "Version of every microservice",
+            "fleetHint": " Version of every microservice. Disabling a game closes its pages and its API for everyone and keeps its data. ",
             "friendRequests": "Friend requests",
             "games": "Games",
             "generatedAt": "Computed at",
